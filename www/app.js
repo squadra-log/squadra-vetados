@@ -165,7 +165,6 @@ function vList(){
   var selOn=isSop()&&S.selMode&&S.tab==="vetados";
   h+='<div class="tabs" role="group" aria-label="Estado">'+["vetados","desvetados","todos"].map(function(t){return '<button class="tab" data-tab="'+t+'" aria-pressed="'+(S.tab===t)+'">'+t[0].toUpperCase()+t.slice(1)+'</button>'}).join("")+'</div>';
   var word=S.tab==="todos"?(ps.length===1?"persona":"personas"):(ps.length===1?S.tab.slice(0,-1):S.tab);
-  if(isSop()&&S.tab==="vetados"&&S.ready&&ps.length)h+=selOn?'<div class="sweep on"><span class="swi">'+IC.check+'</span><span class="swt"><b>Barrido de desvetos</b><span>Toque las caras que ya no están vetadas. Quedan desvetadas en todos los locales, sin fecha.</span></span><button class="swx" data-selmode="0" aria-label="Salir del barrido">'+IC.close+'</button></div>':'<button class="sweep" data-selmode="1"><span class="swi">'+IC.check+'</span><span class="swt"><b>Barrido de desvetos</b><span>Marque varios y desvételos de una</span></span><span class="swg">'+IC.next+'</span></button>';
   h+='<div class="count">'+ps.length+' '+word+(S.loc!=="todos"?' en <b>'+esc(LOCALES.filter(function(o){return o.k===S.loc})[0].full)+'</b>':'')+(S.tab==="vetados"&&soon&&!q?'<br><span style="color:var(--greentext);font-weight:600">'+soon+(soon===1?" se desveta":" se desvetan")+' en los próximos 7 días</span>':'')+'</div><div class="grid">';
   if(!S.ready)h+='<div class="empty"><div class="spin" style="margin:0 auto 10px"></div>Cargando…</div>';else if(!ps.length)h+='<div class="empty">'+(q?"Nadie con ese nombre en esta lista."+(S.tab!=="todos"?' <br><button class="tab" data-tab="todos" style="margin-top:10px">Buscar en Todos</button>':''):"No hay personas en esta lista.")+'</div>';
   var lastMonth="";
@@ -210,7 +209,7 @@ function vDetail(){
     h+='<div class="card" style="gap:10px"><span class="lbl">Desvetar</span>'+
       (cur.length>1?'<span style="font-size:13px;font-weight:600">¿En qué locales se desveta?</span><div class="chips"><button type="button" class="chipb lc" data-dloc="todos" aria-pressed="'+dall+'">'+lgo("todos")+'Todos los locales</button>'+cur.map(function(k){var o=LOCALES.filter(function(x){return x.k===k})[0];return '<button type="button" class="chipb lc" data-dloc="'+k+'" aria-pressed="'+(!dall&&dsel.indexOf(k)>=0)+'">'+lgo(k,o?o.t:k)+esc(o?o.t:k)+'</button>'}).join("")+'</div>'+
         (dall?'':'<span class="tsub" style="font-size:12px">Sigue vetado en: '+esc(cur.filter(function(k){return dsel.indexOf(k)<0}).map(function(k){var o=LOCALES.filter(function(x){return x.k===k})[0];return o?o.t:k}).join(", ")||"ninguno")+'</span>'):'')+
-      '<label class="field" for="dv">Fecha de desveto<input id="dv" type="date" value="'+(v.hasta||TODAY)+'"></label>'+(S.err?'<span class="err">'+S.err+'</span>':'')+'<button class="btn green" data-desvetar="1">'+(dall?'Desvetar en todos':'Desvetar en los locales marcados')+'</button>'+'</div>'+(isSop()?'<div class="card qd"><div class="qdh"><span class="swi">'+IC.check+'</span><span class="swt"><b>Desvetar total, sin fecha</b><span>Para el barrido: queda desvetado en todos los locales sin buscar fechas.</span></span></div><button class="btn green'+(S.confirmQuick==="one"?' pulse':'')+'" data-quick="one">'+(S.confirmQuick==="one"?'Toque otra vez para confirmar':'Desvetar ya')+'</button></div>':'');
+      '<label class="field" for="dv">Fecha de desveto<input id="dv" type="date" max="'+TODAY+'" value="'+TODAY+'"></label>'+(S.err?'<span class="err">'+S.err+'</span>':'')+'<button class="btn green" data-desvetar="1">'+(dall?'Desvetar en todos':'Desvetar en los locales marcados')+'</button>'+'</div>';
   } else if(admin&&!a){
     h+='<button class="btn red" data-revetar="1">Volver a vetar</button>';
   } else {
@@ -225,9 +224,15 @@ var CARGOS=[{t:"Filtro",r:"consulta"},{t:"Coordinador",r:"admin"},{t:"Jefe",r:"s
 function cargoOf(c){c=c||{};if(c.user==="soporte")return "Soporte";if(CARGOS.some(function(x){return x.t===c.cargo}))return c.cargo;return c.role==="supremo"?"Soporte":c.role==="admin"?"Coordinador":"Filtro"}
 function polo(u,cls){u=u||{};var cg=cargoOf(u),k=u.lugar,li=k&&LOGOIMG[k];
   var inner=li?'<span class="avi" style="background:'+(LCOL[k]||"#2F5682")+'"><img alt="" src="'+li+'"></span>':k==="otros"?'<span class="avi" style="background:#2F5682">'+IC.store+'</span>':'<span class="avi" style="background:#03264C"><img alt="" src="'+ICON+'" style="width:100%;height:100%"></span>';
-  var extra=cg==="Coordinador"?'<svg class="collar" viewBox="0 0 40 16"><path d="M2 2 12 14 20 6 28 14 38 2 31 1 20 6 9 1z" fill="#C9CFD6" stroke="#8A929D" stroke-width="1.2" stroke-linejoin="round"/><circle cx="20" cy="10.5" r="1.2" fill="#8A929D"/></svg>':cg==="Jefe"?'<svg class="crown" viewBox="0 0 40 24"><path d="M4 20 2 6l9 7 9-11 9 11 9-7-2 14z" fill="#F5C542" stroke="#B8860B" stroke-width="1.4" stroke-linejoin="round"/><circle cx="2" cy="6" r="2.2" fill="#F5C542" stroke="#B8860B"/><circle cx="20" cy="2.5" r="2.4" fill="#F9A8D4" stroke="#B8860B"/><circle cx="38" cy="6" r="2.2" fill="#F5C542" stroke="#B8860B"/><circle cx="13" cy="16" r="1.6" fill="#F9A8D4"/><circle cx="27" cy="16" r="1.6" fill="#F9A8D4"/></svg>':'';
+  var extra=cg==="Coordinador"?'<svg class="shirt" viewBox="0 0 40 34"><path d="M14 3 8 5 2 13l2 17h5l1-12v14h20V18l1 12h5l2-17-6-8-6-2c-1 3-3 4.5-6 4.5S15 6 14 3z" fill="#15181E" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 3l6 6 6-6" fill="none" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>':cg==="Jefe"?'<svg class="crown" viewBox="0 0 40 24"><path d="M4 20 2 6l9 7 9-11 9 11 9-7-2 14z" fill="#F5C542" stroke="#B8860B" stroke-width="1.4" stroke-linejoin="round"/><circle cx="2" cy="6" r="2.2" fill="#F5C542" stroke="#B8860B"/><circle cx="20" cy="2.5" r="2.4" fill="#F9A8D4" stroke="#B8860B"/><circle cx="38" cy="6" r="2.2" fill="#F5C542" stroke="#B8860B"/><circle cx="13" cy="16" r="1.6" fill="#F9A8D4"/><circle cx="27" cy="16" r="1.6" fill="#F9A8D4"/></svg>':'';
   return '<span class="av'+(cls?' '+cls:'')+'" aria-hidden="true">'+inner+extra+'</span>'}
 function cargoTxt(c){var l=c.lugar?(LOCALES.filter(function(o){return o.k===c.lugar})[0]||{t:c.lugar}).t:"";return [cargoOf(c),c.lugar==="todos"?"Todos los locales":l].filter(Boolean).join(" · ")}
+var DESV={desveto:1,parcial:1,rapido:1,edicion:1};
+function vReg(){var l=S.reg,rows=l&&l!=="error"?l.filter(function(x){return S.regAll||DESV[x.tipo]}):[];
+  return header("Quién desvetó a quién","list")+'<div class="body" style="gap:10px"><div class="seg" role="group" aria-label="Qué mostrar"><button type="button" data-regall="0" aria-pressed="'+!S.regAll+'">Desvetos</button><button type="button" data-regall="1" aria-pressed="'+!!S.regAll+'">Todo</button></div>'+
+   (l===null?'<div class="empty"><div class="spin" style="margin:0 auto 10px"></div>Cargando…</div>':l==="error"?'<div class="empty">No se pudo cargar el registro.</div>':!rows.length?'<div class="empty">No hay movimientos guardados.</div>':
+   rows.map(function(x){var p=find(x.pid);return '<button class="hrow"'+(p?' data-open="'+p.id+'"':' style="cursor:default"')+'><span class="hface" style="'+(p?face(p):'background:var(--chip)')+'">'+(p?faceTxt(p):'')+'</span><span class="info">'+(p&&named(p)?'<span style="font-size:14px;font-weight:700">'+esc(p.name)+'</span>':!p?'<span style="font-size:13px;color:var(--muted)">Registro borrado</span>':'')+'<span style="font-size:13px;line-height:1.35">'+esc(x.detalle)+'</span><span class="why">Por <b style="color:var(--fg)">'+esc(x.nombre||"—")+'</b> ('+esc(x.usuario||"—")+') · '+(x.cuando?fmtTime(x.cuando):"ahora")+'</span></span></button>'}).join(""))+
+   '<span class="tsub" style="text-align:center">Solo se ven los movimientos hechos desde que la app guarda el registro.</span></div>'}
 function quePaso(v){
   return '<div class="card qp"><span class="lbl">Qué pasó</span>'+
    (v.lugar?'<div class="qpl">'+lgo(lugarKey(v.lugar),v.lugar,"md")+'<span style="display:flex;flex-direction:column;gap:1px"><span class="tsub">Lugar del problema</span><b>'+esc(v.lugar)+'</b></span></div>':'<div class="qpl"><span class="lgo md gen" style="background:var(--chip);color:var(--muted)">'+IC.pin+'</span><span style="display:flex;flex-direction:column;gap:1px"><span class="tsub">Lugar del problema</span><b style="color:var(--muted)">Sin definir</b></span></div>')+
@@ -363,7 +368,7 @@ function vHist(){
 
 function render(){
   var app=document.getElementById("app"), V=S.view;
-  app.innerHTML = V==="start"?vStart():V==="login"?vLogin():V==="list"?vList():V==="detail"?vDetail():V==="form"?vForm():V==="edit"?vEdit():V==="accounts"?vAccounts():V==="accform"?vAccForm():V==="pwd"?vPwd():V==="locales"?vLocales():vHist();
+  app.innerHTML = V==="start"?vStart():V==="login"?vLogin():V==="list"?vList():V==="detail"?vDetail():V==="form"?vForm():V==="edit"?vEdit():V==="accounts"?vAccounts():V==="accform"?vAccForm():V==="pwd"?vPwd():V==="locales"?vLocales():V==="registro"?vReg():vHist();
   var zp=V==="detail"&&S.zoom?find(S.id):null;
   if(V==="detail"&&!find(S.id)){S.view="list";return render()}
   var lsel=document.querySelector('.vloc[aria-pressed="true"]');if(lsel){var lc=lsel.parentNode;lc.scrollLeft=lsel.offsetLeft-lc.offsetLeft-lc.clientWidth/2+lsel.offsetWidth/2}
@@ -420,6 +425,8 @@ document.addEventListener("click",function(e){
   if(d.closemenu){S.menu=false;render();return}
   if(d.logout){S.menu=false;Backend.logout();return}
   if(d.pwd){S.menu=false;go("pwd");return}
+  if(d.goreg){S.menu=false;S.reg=null;S.regAll=false;go("registro");Backend.getAllLog().then(function(l){S.reg=l;render()},function(){S.reg="error";render()});return}
+  if(d.regall!==undefined){S.regAll=d.regall==="1";render();return}
   if(d.golocales){S.menu=false;S.locEdit=LOCALES.map(function(o){return {k:o.k,t:o.t}});S.locDel=null;go("locales");return}
   if(d.locup!==undefined||d.locdown!==undefined){syncLoc();var i=+(d.locup!==undefined?d.locup:d.locdown),j=d.locup!==undefined?i-1:i+1,L=S.locEdit;if(j>=0&&j<L.length){var t=L[i];L[i]=L[j];L[j]=t}render();return}
   if(d.locadd){syncLoc();S.locEdit.push({k:"",t:""});render();var ins=document.querySelectorAll(".locin");if(ins.length)ins[ins.length-1].focus();return}
@@ -627,7 +634,7 @@ function vDevices(uid){
 /* Menú "Mi cuenta" */
 function vMenu(){return '<div class="overlay"><div class="sheet" role="dialog" aria-label="Mi cuenta">'+
   '<div class="row between"><span class="row" style="gap:12px">'+polo(S.me,"md")+'<span style="display:flex;flex-direction:column;gap:2px"><b style="font-size:16px">'+esc(S.me?S.me.name:"")+'</b><span class="tsub">'+esc(S.me?(cargoTxt(S.me)?cargoTxt(S.me)+" · ":"")+"Usuario: "+S.me.user:"")+'</span></span></span><button class="iconbtn" data-closemenu="1" aria-label="Cerrar" style="background:var(--chip);color:var(--fg)">'+IC.close+'</button></div>'+
-  (S.me&&S.me.role==="supremo"?'<button class="menuitem" data-golocales="1">'+IC.pin+'Locales</button>':'')+
+  (S.me&&S.me.role==="supremo"?'<button class="menuitem" data-goreg="1">'+IC.hist+'Quién desvetó a quién</button><button class="menuitem" data-golocales="1">'+IC.pin+'Locales</button>':'')+
   '<button class="menuitem" data-logout="1" style="color:var(--redtext)">'+IC.exit+'Salir</button></div></div>'}
 function vPwd(){return header("Cambiar contraseña","list","Cancelar")+'<form class="body" id="pwdf" novalidate>'+
   '<label class="field" for="pold">Contraseña actual<input id="pold" type="password" autocomplete="current-password"></label>'+
@@ -738,7 +745,7 @@ function appBack(){
   if(V==="edit"){S.edit=null;go("detail");return}
   if(V==="form"){var fd=S.form&&S.form.fromDetail;S.form=null;go(fd?"detail":"list");return}
   if(V==="accform"){S.acc=null;go("accounts");return}
-  if(V==="detail"||V==="historial"||V==="accounts"||V==="pwd"||V==="locales"){go("list");return}
+  if(V==="detail"||V==="historial"||V==="accounts"||V==="pwd"||V==="locales"||V==="registro"){go("list");return}
   render();
 }
 window.addEventListener("popstate",function(){

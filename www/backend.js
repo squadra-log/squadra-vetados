@@ -209,6 +209,14 @@
       throw e;
     });
   };
+  B.getAllLog = function(){
+    var q = db.collection("registro");
+    if (meUser !== SUPREMO) q = q.where("oculto", "==", false);
+    return q.get().then(function(s){
+      return s.docs.map(function(d){ var x = d.data(); return { pid: x.pid, tipo: x.tipo, detalle: x.detalle, usuario: x.usuario, nombre: x.nombre, cuando: x.cuando && x.cuando.toMillis ? x.cuando.toMillis() : 0 }; })
+        .sort(function(a, c){ return c.cuando - a.cuando; });
+    });
+  };
   B.getLog = function(pid){
     var q = db.collection("registro").where("pid", "==", pid);
     if (meUser !== SUPREMO) q = q.where("oculto", "==", false);
