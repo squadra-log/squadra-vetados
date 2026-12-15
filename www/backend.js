@@ -85,7 +85,8 @@
     beat = setInterval(function(){ if (!document.hidden) ref.update({ ultimoUso: ts(), enLinea: true }).catch(function(){}); }, 3 * 60 * 1000);
     curRef = ref;
   }
-  var curRef = null;
+  var curRef = null, meUser = "", SUPREMO = "soporte";
+  function protegida(u){ return u === SUPREMO; }
   function presence(on){ if (curRef) curRef.update(on ? { ultimoUso: ts(), enLinea: true } : { enLinea: false }).catch(function(){}); }
   document.addEventListener("visibilitychange", function(){ presence(!document.hidden); });
   window.addEventListener("pagehide", function(){ presence(false); });
@@ -99,9 +100,10 @@
       stopMe = db.doc("cuentas/" + user.uid).onSnapshot(function(d){
         if (!d.exists) { B.logout("Esta cuenta no tiene acceso. Hable con Soporte.", true); return; }
         var a = d.data();
+        meUser = a.usuario || "";
         if (a.reemplazada) { B.logout("Soporte le cambió la clave. Entre con la clave nueva.", true); return; }
         if (!a.activo) { B.logout("Esta cuenta está desactivada. Hable con Soporte.", true); return; }
-        if (!started) { started = true; startDevice(user.uid); }
+        if (!started) { started = true; if (meUser !== SUPREMO) startDevice(user.uid); }
         cb({ uid: user.uid, user: a.usuario, name: a.nombre, role: a.rol });
       }, function(){ B.logout("No se pudo verificar la cuenta. Vuelva a entrar.", true); });
     });
@@ -193,7 +195,7 @@
   function addLog(b, pid, log){
     if (!log || !auth.currentUser) return;
     [].concat(log).forEach(function(l){
-      b.set(db.collection("registro").doc(), { pid: pid, tipo: l.tipo, detalle: l.detalle || "", por: auth.currentUser.uid, usuario: l.usuario || "", nombre: l.nombre || "", cuando: ts() });
+      b.set(db.collection("registro").doc(), { pid: pid, oculto: meUser === SUPREMO, tipo: l.tipo, detalle: l.detalle || "", por: auth.currentUser.uid, usuario: l.usuario || "", nombre: l.nombre || "", cuando: ts() });
     });
   }
   function noPerm(e){ return /permission/.test((e && e.code) || ""); }
@@ -208,7 +210,9 @@
     });
   };
   B.getLog = function(pid){
-    return db.collection("registro").where("pid", "==", pid).get().then(function(s){
+    var q = db.collection("registro").where("pid", "==", pid);
+    if (meUser !== SUPREMO) q = q.where("oculto", "==", false);
+    return q.get().then(function(s){
       return s.docs.map(function(d){ var x = d.data(); return { tipo: x.tipo, detalle: x.detalle, usuario: x.usuario, nombre: x.nombre, cuando: x.cuando && x.cuando.toMillis ? x.cuando.toMillis() : 0 }; })
         .sort(function(a, b){ return b.cuando - a.cuando; });
     });
@@ -261,6 +265,7 @@
     // Se usa una segunda conexión para crear la cuenta sin cerrar la sesión de Soporte.
     if (!second) second = firebase.initializeApp(cfg, "crear-cuentas");
     var a2 = second.auth(), mail = email(o.user);
+    if (protegida(o.user)) return Promise.reject({ code: "auth/email-already-in-use" });
     return db.doc("usuarios/" + o.user).get({ source: "server" }).then(function(d){
       if (d.exists) throw { code: "auth/email-already-in-use" };
       // Si el usuario fue borrado antes, su acceso viejo sigue en Firebase: se crea uno nuevo con otro correo interno.
@@ -291,6 +296,7 @@
     return db.doc("cuentas/" + uid).get().then(function(d){
       if (!d.exists) throw { code: "not-found" };
       old = d.data();
+      if (protegida(old.usuario)) throw { code: "permission-denied" };
       var mail = old.usuario + ".r" + Date.now().toString(36) + DOMAIN;
       return a2.createUserWithEmailAndPassword(mail, pass).then(function(c){ return a2.signOut().then(function(){ return { uid: c.user.uid, mail: mail }; }); });
     }).then(function(n){
@@ -308,10 +314,16 @@
   B.getClaves = function(){
     return db.collection("claves").get().then(function(s){ var m = {}; s.docs.forEach(function(d){ m[d.id] = d.data().clave; }); return m; }, function(){ return {}; });
   };
-  B.updateAccount = function(uid, o){ return db.doc("cuentas/" + uid).update({ nombre: o.name, rol: o.role, activo: !o.off }); };
+  B.updateAccount = function(uid, o){
+    return db.doc("cuentas/" + uid).get().then(function(d){
+      if (d.exists && protegida(d.data().usuario)) throw { code: "permission-denied" };
+      return db.doc("cuentas/" + uid).update({ nombre: o.name, rol: o.role, activo: !o.off });
+    });
+  };
   B.deleteAccount = function(uid){
     return db.collection("cuentas/" + uid + "/dispositivos").get().then(function(s){
       return db.doc("cuentas/" + uid).get().then(function(c){
+        if (c.exists && protegida(c.data().usuario)) throw { code: "permission-denied" };
         var b = db.batch(); s.docs.forEach(function(d){ b.delete(d.ref); }); b.delete(db.doc("cuentas/" + uid));
         if (c.exists && c.data().usuario) b.delete(db.doc("usuarios/" + c.data().usuario));
         return b.commit().then(function(){ return db.doc("claves/" + uid).delete().catch(function(){}); });

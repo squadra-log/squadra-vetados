@@ -30,24 +30,30 @@ service cloud.firestore {
     match /usuarios/{u} {
       allow get: if true;
       allow list: if false;
-      allow write: if soporte()
+      allow create: if soporte()
+        || (signedIn() && !exists(listoPath()) && existsAfter(listoPath()));
+      // El usuario "soporte" nadie lo puede cambiar ni borrar
+      allow update, delete: if (soporte() && u != 'soporte')
         || (signedIn() && !exists(listoPath()) && existsAfter(listoPath()));
     }
 
     match /cuentas/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || soporte());
       // Soporte crea cuentas; o la primera cuenta de Soporte durante la configuración inicial
-      allow create: if soporte()
+      allow create: if (soporte() && request.resource.data.usuario != 'soporte')
         || (signedIn() && request.auth.uid == uid
             && !exists(listoPath()) && existsAfter(listoPath())
             && request.resource.data.rol == 'supremo' && request.resource.data.activo == true);
-      allow update, delete: if soporte();
+      // La cuenta "soporte" es intocable: nadie la edita, desactiva ni borra
+      allow update: if soporte() && resource.data.usuario != 'soporte'
+        && request.resource.data.usuario != 'soporte';
+      allow delete: if soporte() && resource.data.usuario != 'soporte';
     }
 
     // Dispositivos donde cada cuenta tiene la sesión iniciada
     match /cuentas/{uid}/dispositivos/{did} {
       allow read: if signedIn() && (request.auth.uid == uid || soporte());
-      allow create, update: if signedIn() && request.auth.uid == uid && activo();
+      allow create, update: if signedIn() && request.auth.uid == uid && activo() && yo().usuario != 'soporte';
       allow delete: if signedIn() && (request.auth.uid == uid || soporte());
     }
     match /{path=**}/dispositivos/{did} {
@@ -55,9 +61,11 @@ service cloud.firestore {
     }
 
     // Registro de quién desvetó: lo escriben los administradores, solo lo lee Soporte y nadie lo borra
+    // Lo que hace la cuenta "soporte" queda marcado como oculto y solo ella lo ve
     match /registro/{id} {
-      allow read: if soporte();
-      allow create: if admin() && request.resource.data.por == request.auth.uid;
+      allow read: if soporte() && (resource.data.oculto == false || yo().usuario == 'soporte');
+      allow create: if admin() && request.resource.data.por == request.auth.uid
+        && request.resource.data.oculto == (yo().usuario == 'soporte');
       allow update, delete: if false;
     }
 
