@@ -60,10 +60,10 @@ service cloud.firestore {
       allow read: if soporte();
     }
 
-    // Registro de quién desvetó: lo escriben los administradores, solo lo lee Soporte y nadie lo borra
+    // Registro de quién vetó y desvetó: lo escriben los administradores, lo ven todas las cuentas activas y nadie lo borra
     // Lo que hace la cuenta "soporte" queda marcado como oculto y solo ella lo ve
     match /registro/{id} {
-      allow read: if soporte() && (resource.data.oculto == false || yo().usuario == 'soporte');
+      allow read: if activo() && (resource.data.oculto == false || yo().usuario == 'soporte');
       allow create: if admin() && request.resource.data.por == request.auth.uid
         && request.resource.data.oculto == (yo().usuario == 'soporte');
       allow update, delete: if false;

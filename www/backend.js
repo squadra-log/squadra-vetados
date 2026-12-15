@@ -195,7 +195,7 @@
   function addLog(b, pid, log){
     if (!log || !auth.currentUser) return;
     [].concat(log).forEach(function(l){
-      b.set(db.collection("registro").doc(), { pid: pid, oculto: meUser === SUPREMO, tipo: l.tipo, detalle: l.detalle || "", por: auth.currentUser.uid, usuario: l.usuario || "", nombre: l.nombre || "", cuando: ts() });
+      b.set(db.collection("registro").doc(), { pid: pid, oculto: meUser === SUPREMO, tipo: l.tipo, detalle: l.detalle || "", por: auth.currentUser.uid, usuario: l.usuario || "", nombre: l.nombre || "", lugar: l.lugar || "", cuando: ts() });
     });
   }
   function noPerm(e){ return /permission/.test((e && e.code) || ""); }
@@ -209,19 +209,11 @@
       throw e;
     });
   };
-  B.getAllLog = function(){
-    var q = db.collection("registro");
-    if (meUser !== SUPREMO) q = q.where("oculto", "==", false);
-    return q.get().then(function(s){
-      return s.docs.map(function(d){ var x = d.data(); return { pid: x.pid, tipo: x.tipo, detalle: x.detalle, usuario: x.usuario, nombre: x.nombre, cuando: x.cuando && x.cuando.toMillis ? x.cuando.toMillis() : 0 }; })
-        .sort(function(a, c){ return c.cuando - a.cuando; });
-    });
-  };
   B.getLog = function(pid){
     var q = db.collection("registro").where("pid", "==", pid);
     if (meUser !== SUPREMO) q = q.where("oculto", "==", false);
     return q.get().then(function(s){
-      return s.docs.map(function(d){ var x = d.data(); return { tipo: x.tipo, detalle: x.detalle, usuario: x.usuario, nombre: x.nombre, cuando: x.cuando && x.cuando.toMillis ? x.cuando.toMillis() : 0 }; })
+      return s.docs.map(function(d){ var x = d.data(); return { tipo: x.tipo, detalle: x.detalle, usuario: x.usuario, nombre: x.nombre, lugar: x.lugar || "", cuando: x.cuando && x.cuando.toMillis ? x.cuando.toMillis() : 0 }; })
         .sort(function(a, b){ return b.cuando - a.cuando; });
     });
   };

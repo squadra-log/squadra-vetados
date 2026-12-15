@@ -55,8 +55,8 @@ function lugarKey(t){var o=LOCALES.filter(function(x){return norm(x.t)===norm(t)
 function locChips(sel,attr){var all=sel.indexOf("todos")>=0;
   return '<div class="lgrid">'+'<button type="button" class="lgb all" '+attr+'="todos" aria-pressed="'+all+'">'+lgo("todos")+'<span>Todos los locales</span></button>'+LOCALES.map(function(o){return '<button type="button" class="lgb" '+attr+'="'+o.k+'" aria-pressed="'+(!all&&sel.indexOf(o.k)>=0)+'">'+lgo(o.k,o.t)+'<span>'+o.t+'</span></button>'}).join("")+'</div>'}
 function nFotos(n){return n===1?"1 foto":n+" fotos"}
-function whoLog(tipo,detalle){return {tipo:tipo,detalle:detalle,usuario:S.me?S.me.user:"",nombre:S.me?S.me.name:""}}
-function loadLog(pid){if(!S.me||S.me.role!=="supremo"||!pid)return;S.logs=S.logs||{};
+function whoLog(tipo,detalle){return {tipo:tipo,detalle:detalle,usuario:S.me?S.me.user:"",nombre:S.me?S.me.name:"",lugar:S.me?S.me.lugar||"":""}}
+function loadLog(pid){if(!S.me||!pid)return;S.logs=S.logs||{};
   Backend.getLog(pid).then(function(l){S.logs[pid]=l;render()},function(){S.logs[pid]="error";render()})}
 function fmtTime(ms){var d=new Date(ms),h=d.getHours(),m=String(d.getMinutes()).padStart(2,"0");return fmt(iso(d))+", "+((h%12)||12)+":"+m+(h<12?" a. m.":" p. m.")}
 function vLog(pid){
@@ -197,9 +197,11 @@ function vDetail(){
       (v.hasta?'<div class="card ok"><span class="tsub" style="color:inherit">Se desveta el</span><span class="big">'+fmt(v.hasta)+'</span><span class="tsub" style="color:inherit">faltan '+span(days(TODAY,v.hasta))+'</span></div>':'<div class="card dashed"><span class="tsub">Fecha de desveto</span><span class="big" style="color:var(--muted)">Sin definir</span></div>')+'</div>';
     h+='<div class="card"><span class="lbl">Vetado en</span>'+locRow(v)+partText(v).map(function(t){return '<span class="tsub" style="color:var(--greentext);font-weight:600">'+esc(t)+'</span>'}).join("")+'</div>';
   } else if(v.limpio){
+    h+=vetadoPor(p);
     h+='<div class="card ok" style="align-items:center;text-align:center;padding:18px"><span class="big">Desvetado</span><span class="tsub" style="color:inherit">Puede ingresar a todos los locales</span></div>';
   } else {
     h+='<div class="two"><div class="card"><span class="tsub">Último veto</span><span class="big">'+fmt(v.desde)+'</span></div><div class="card ok"><span class="tsub" style="color:inherit">Desvetado el</span><span class="big">'+fmt(v.hasta)+'</span></div></div>';
+    h+=vetadoPor(p);
   }
   var list=p.vetos.map(function(x,k){return {x:x,k:k}}).reverse();
   h+=vLog(p.id);
@@ -228,14 +230,14 @@ function polo(u,cls){u=u||{};var cg=cargoOf(u),k=u.lugar,li=k&&LOGOIMG[k];
   return '<span class="av'+(cls?' '+cls:'')+'" aria-hidden="true">'+inner+extra+'</span>'}
 function cargoTxt(c){var l=c.lugar?(LOCALES.filter(function(o){return o.k===c.lugar})[0]||{t:c.lugar}).t:"";return [cargoOf(c),c.lugar==="todos"?"Todos los locales":l].filter(Boolean).join(" · ")}
 var DESV={desveto:1,parcial:1,rapido:1,edicion:1},VETO={alta:1,veto:1};
-function vReg(){var l=S.reg,rows=l&&l!=="error"?l.filter(function(x){var m=S.regAll||"desv";return m==="todo"||(m==="veto"?VETO[x.tipo]:DESV[x.tipo])}):[];
-  return header("Quién vetó y desvetó","list")+'<div class="body" style="gap:10px"><div class="seg" role="group" aria-label="Qué mostrar" style="grid-template-columns:repeat(3,minmax(0,1fr))">'+[["veto","Quién vetó"],["desv","Quién desvetó"],["todo","Todo"]].map(function(o){return '<button type="button" data-regall="'+o[0]+'" aria-pressed="'+((S.regAll||"desv")===o[0])+'">'+o[1]+'</button>'}).join("")+'</div>'+
-   (l===null?'<div class="empty"><div class="spin" style="margin:0 auto 10px"></div>Cargando…</div>':l==="error"?'<div class="empty">No se pudo cargar el registro.</div>':!rows.length?'<div class="empty">No hay movimientos guardados.</div>':
-   rows.map(function(x){var p=find(x.pid);return '<button class="hrow"'+(p?' data-open="'+p.id+'"':' style="cursor:default"')+'><span class="hface" style="'+(p?face(p):'background:var(--chip)')+'">'+(p?faceTxt(p):'')+'</span><span class="info">'+(p&&named(p)?'<span style="font-size:14px;font-weight:700">'+esc(p.name)+'</span>':!p?'<span style="font-size:13px;color:var(--muted)">Registro borrado</span>':'')+'<span style="font-size:13px;line-height:1.35">'+esc(x.detalle)+'</span><span class="why">Por <b style="color:var(--fg)">'+esc(x.nombre||"—")+'</b> ('+esc(x.usuario||"—")+') · '+(x.cuando?fmtTime(x.cuando):"ahora")+'</span></span></button>'}).join(""))+
-   '<span class="tsub" style="text-align:center">Solo se ven los movimientos hechos desde que la app guarda el registro.</span></div>'}
-function vetadoPor(p){if(!isSop())return "";var l=S.logs&&S.logs[p.id];if(!l||l==="error")return "";
-  var x=l.filter(function(y){return VETO[y.tipo]}).sort(function(a,b){return b.cuando-a.cuando})[0];if(!x)return "";
-  return '<div class="card" style="flex-direction:row;align-items:center;gap:12px"><span class="lgo md gen" style="background:#B42318">'+IC.users+'</span><span style="display:flex;flex-direction:column;gap:2px"><span class="tsub">Lo vetó</span><b>'+esc(x.nombre||x.usuario||"—")+'</b><span class="tsub">'+esc(x.usuario||"")+(x.cuando?' · '+fmtTime(x.cuando):'')+'</span></span></div>'}
+function lugarNom(k){if(!k)return "";if(k==="todos")return "Todos los locales";var o=LOCALES.filter(function(x){return x.k===k})[0];return o?o.t:""}
+function quienRow(t,x,col){var lg=lugarNom(x.lugar);
+  return '<div class="qrow">'+(x.lugar?lgo(x.lugar,lg,"md"):'<span class="lgo md gen" style="background:'+col+'">'+IC.users+'</span>')+'<span style="display:flex;flex-direction:column;gap:2px"><span class="tsub">'+t+'</span><b>'+esc(x.nombre||"—")+'</b>'+(lg?'<span class="tsub">'+esc(lg)+'</span>':'')+'</span></div>'}
+function vetadoPor(p){var l=S.logs&&S.logs[p.id];if(!l||l==="error")return "";
+  var a=active(p),srt=l.slice().sort(function(x,y){return y.cuando-x.cuando});
+  var ve=srt.filter(function(y){return VETO[y.tipo]})[0],de=!a?srt.filter(function(y){return DESV[y.tipo]})[0]:null;
+  if(!ve&&!de)return "";
+  return '<div class="card" style="gap:12px">'+(ve?quienRow("Lo vetó",ve,"#B42318"):'')+(de?quienRow("Lo desvetó",de,"#0E6B5C"):'')+'</div>'}
 function quePaso(v){
   return '<div class="card qp"><span class="lbl">Qué pasó</span>'+
    (v.lugar?'<div class="qpl">'+lgo(lugarKey(v.lugar),v.lugar,"md")+'<span style="display:flex;flex-direction:column;gap:1px"><span class="tsub">Lugar del problema</span><b>'+esc(v.lugar)+'</b></span></div>':'<div class="qpl"><span class="lgo md gen" style="background:var(--chip);color:var(--muted)">'+IC.pin+'</span><span style="display:flex;flex-direction:column;gap:1px"><span class="tsub">Lugar del problema</span><b style="color:var(--muted)">Sin definir</b></span></div>')+
@@ -371,7 +373,7 @@ function vHist(){
 
 function render(){
   var app=document.getElementById("app"), V=S.view;
-  app.innerHTML = V==="start"?vStart():V==="login"?vLogin():V==="list"?vList():V==="detail"?vDetail():V==="form"?vForm():V==="edit"?vEdit():V==="accounts"?vAccounts():V==="accform"?vAccForm():V==="pwd"?vPwd():V==="locales"?vLocales():V==="registro"?vReg():vHist();
+  app.innerHTML = V==="start"?vStart():V==="login"?vLogin():V==="list"?vList():V==="detail"?vDetail():V==="form"?vForm():V==="edit"?vEdit():V==="accounts"?vAccounts():V==="accform"?vAccForm():V==="pwd"?vPwd():V==="locales"?vLocales():vHist();
   var zp=V==="detail"&&S.zoom?find(S.id):null;
   if(V==="detail"&&!find(S.id)){S.view="list";return render()}
   var lsel=document.querySelector('.vloc[aria-pressed="true"]');if(lsel){var lc=lsel.parentNode;lc.scrollLeft=lsel.offsetLeft-lc.offsetLeft-lc.clientWidth/2+lsel.offsetWidth/2}
@@ -428,8 +430,6 @@ document.addEventListener("click",function(e){
   if(d.closemenu){S.menu=false;render();return}
   if(d.logout){S.menu=false;Backend.logout();return}
   if(d.pwd){S.menu=false;go("pwd");return}
-  if(d.goreg){S.menu=false;S.reg=null;S.regAll="desv";go("registro");Backend.getAllLog().then(function(l){S.reg=l;render()},function(){S.reg="error";render()});return}
-  if(d.regall!==undefined){S.regAll=d.regall;render();return}
   if(d.golocales){S.menu=false;S.locEdit=LOCALES.map(function(o){return {k:o.k,t:o.t}});S.locDel=null;go("locales");return}
   if(d.locup!==undefined||d.locdown!==undefined){syncLoc();var i=+(d.locup!==undefined?d.locup:d.locdown),j=d.locup!==undefined?i-1:i+1,L=S.locEdit;if(j>=0&&j<L.length){var t=L[i];L[i]=L[j];L[j]=t}render();return}
   if(d.locadd){syncLoc();S.locEdit.push({k:"",t:""});render();var ins=document.querySelectorAll(".locin");if(ins.length)ins[ins.length-1].focus();return}
@@ -637,7 +637,7 @@ function vDevices(uid){
 /* Menú "Mi cuenta" */
 function vMenu(){return '<div class="overlay"><div class="sheet" role="dialog" aria-label="Mi cuenta">'+
   '<div class="row between"><span class="row" style="gap:12px">'+polo(S.me,"md")+'<span style="display:flex;flex-direction:column;gap:2px"><b style="font-size:16px">'+esc(S.me?S.me.name:"")+'</b><span class="tsub">'+esc(S.me?(cargoTxt(S.me)?cargoTxt(S.me)+" · ":"")+"Usuario: "+S.me.user:"")+'</span></span></span><button class="iconbtn" data-closemenu="1" aria-label="Cerrar" style="background:var(--chip);color:var(--fg)">'+IC.close+'</button></div>'+
-  (S.me&&S.me.role==="supremo"?'<button class="menuitem" data-goreg="1">'+IC.hist+'Quién vetó y desvetó</button><button class="menuitem" data-golocales="1">'+IC.pin+'Locales</button>':'')+
+  (S.me&&S.me.role==="supremo"?'<button class="menuitem" data-golocales="1">'+IC.pin+'Locales</button>':'')+
   '<button class="menuitem" data-logout="1" style="color:var(--redtext)">'+IC.exit+'Salir</button></div></div>'}
 function vPwd(){return header("Cambiar contraseña","list","Cancelar")+'<form class="body" id="pwdf" novalidate>'+
   '<label class="field" for="pold">Contraseña actual<input id="pold" type="password" autocomplete="current-password"></label>'+
@@ -748,7 +748,7 @@ function appBack(){
   if(V==="edit"){S.edit=null;go("detail");return}
   if(V==="form"){var fd=S.form&&S.form.fromDetail;S.form=null;go(fd?"detail":"list");return}
   if(V==="accform"){S.acc=null;go("accounts");return}
-  if(V==="detail"||V==="historial"||V==="accounts"||V==="pwd"||V==="locales"||V==="registro"){go("list");return}
+  if(V==="detail"||V==="historial"||V==="accounts"||V==="pwd"||V==="locales"){go("list");return}
   render();
 }
 window.addEventListener("popstate",function(){
