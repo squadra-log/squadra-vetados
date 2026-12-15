@@ -166,15 +166,18 @@
     });
   }
   B.createPerson = function(o){
-    var ref = db.collection("personas").doc();
     return thumbOf(o.photos[0]).then(function(th){
-      var b = db.batch();
-      b.set(ref, { nombre: o.name || "", thumb: th, fv: Date.now(), nFotos: o.photos.length, vetos: o.vetos, creado: ts(), actualizado: ts() });
-      o.photos.forEach(function(src, k){ b.set(ref.collection("fotos").doc(), { data: src, orden: k }); });
-      return b.commit().then(function(){ return ref.id; });
+      function run(log){
+        var ref = db.collection("personas").doc(), b = db.batch();
+        b.set(ref, { nombre: o.name || "", thumb: th, fv: Date.now(), nFotos: o.photos.length, vetos: o.vetos, creado: ts(), actualizado: ts() });
+        o.photos.forEach(function(src, k){ b.set(ref.collection("fotos").doc(), { data: src, orden: k }); });
+        addLog(b, ref.id, log);
+        return b.commit().then(function(){ return ref.id; });
+      }
+      return run(o.log).catch(function(e){ if (o.log && noPerm(e)) return run(null); throw e; });
     });
   };
-  B.addVeto = function(id, vetos, newPhotos){
+  B.addVeto = function(id, vetos, newPhotos, log){
     var ref = db.doc("personas/" + id), b = db.batch(), base = Date.now();
     var upd = { vetos: vetos, actualizado: ts() };
     if (newPhotos.length) {
@@ -183,20 +186,24 @@
       newPhotos.forEach(function(src, k){ b.set(ref.collection("fotos").doc(), { data: src, orden: base + k }); });
     }
     b.update(ref, upd);
-    return b.commit().then(function(){ return id; });
+    addLog(b, id, log);
+    return b.commit().then(function(){ return id; }).catch(function(e){ if (log && noPerm(e)) return B.addVeto(id, vetos, newPhotos, null); throw e; });
   };
   /* Registro de quién desvetó (solo lo puede leer Soporte) */
   function addLog(b, pid, log){
     if (!log || !auth.currentUser) return;
-    b.set(db.collection("registro").doc(), { pid: pid, tipo: log.tipo, detalle: log.detalle || "", por: auth.currentUser.uid, usuario: log.usuario || "", nombre: log.nombre || "", cuando: ts() });
+    [].concat(log).forEach(function(l){
+      b.set(db.collection("registro").doc(), { pid: pid, tipo: l.tipo, detalle: l.detalle || "", por: auth.currentUser.uid, usuario: l.usuario || "", nombre: l.nombre || "", cuando: ts() });
+    });
   }
+  function noPerm(e){ return /permission/.test((e && e.code) || ""); }
   B.setVetos = function(id, vetos, log){
     var b = db.batch();
     b.update(db.doc("personas/" + id), { vetos: vetos, actualizado: ts() });
     addLog(b, id, log);
     return b.commit().catch(function(e){
       // Si las reglas del registro aún no están publicadas, igual se guarda el desveto
-      if (log && /permission/.test((e && e.code) || "")) return B.setVetos(id, vetos, null);
+      if (log && noPerm(e)) return B.setVetos(id, vetos, null);
       throw e;
     });
   };
@@ -224,7 +231,7 @@
       b.update(ref, upd);
       addLog(b, id, o.log);
       return b.commit().catch(function(e){
-        if (o.log && /permission/.test((e && e.code) || "")) { var o2 = Object.assign({}, o, { log: null }); return B.updatePerson(id, o2); }
+        if (o.log && noPerm(e)) { var o2 = Object.assign({}, o, { log: null }); return B.updatePerson(id, o2); }
         throw e;
       });
     });
@@ -253,13 +260,20 @@
   B.createAccount = function(o){
     // Se usa una segunda conexión para crear la cuenta sin cerrar la sesión de Soporte.
     if (!second) second = firebase.initializeApp(cfg, "crear-cuentas");
-    var a2 = second.auth();
-    return a2.createUserWithEmailAndPassword(email(o.user), o.pass).then(function(c){
+    var a2 = second.auth(), mail = email(o.user);
+    return db.doc("usuarios/" + o.user).get({ source: "server" }).then(function(d){
+      if (d.exists) throw { code: "auth/email-already-in-use" };
+      // Si el usuario fue borrado antes, su acceso viejo sigue en Firebase: se crea uno nuevo con otro correo interno.
+      return a2.createUserWithEmailAndPassword(mail, o.pass).catch(function(e){
+        if (e && e.code === "auth/email-already-in-use") { mail = o.user + ".r" + Date.now().toString(36) + DOMAIN; return a2.createUserWithEmailAndPassword(mail, o.pass); }
+        throw e;
+      });
+    }).then(function(c){
       var uid = c.user.uid;
       return a2.signOut().then(function(){
         var b = db.batch();
         b.set(db.doc("cuentas/" + uid), { usuario: o.user, nombre: o.name, rol: o.role, activo: true, creado: ts() });
-        b.set(db.doc("usuarios/" + o.user), { email: email(o.user) });
+        b.set(db.doc("usuarios/" + o.user), { email: mail });
         return b.commit();
       });
     });
