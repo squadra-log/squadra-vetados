@@ -195,7 +195,7 @@ function vDetail(){
   var list=p.vetos.map(function(x,k){return {x:x,k:k}}).reverse();
   h+=vLog(p.id);
   if(!(v.limpio&&!isSop()))h+='<div class="card" style="gap:12px"><span class="lbl">Vetos de esta persona ('+n+')</span>'+list.map(function(o){var on=a&&o.k===n-1;return '<div class="vrow"><span class="num'+(on?" on":"")+'">'+(o.k+1)+'°</span><span style="display:flex;flex-direction:column;gap:2px"><span class="t">'+fmt(o.x.desde)+' → '+(o.x.limpio?"desvetado":o.x.hasta?fmt(o.x.hasta):"sin definir")+'</span><span class="s">Duración: '+(o.x.limpio?"—":o.x.hasta?span(days(o.x.desde,o.x.hasta)):(days(o.x.desde,TODAY)===0?"sin definir (empezó hoy)":"sin definir (lleva "+span(days(o.x.desde,TODAY))+")"))+'</span><span class="s">Vetado en: '+esc(locText(o.x,true))+'</span>'+partText(o.x).map(function(t){return '<span class="s" style="color:var(--greentext)">'+esc(t)+'</span>'}).join("")+''+(o.x.motivo?'<span class="s">Motivo: '+esc(o.x.motivo)+'</span>':'')+(o.x.lugar?'<span class="s">Lugar: '+esc(o.x.lugar)+'</span>':'')+'</span></div>'}).join("")+'</div>';
-  if(isSop()&&a){
+  if(admin&&a){
     var cur=curLocKeys(v),dsel=S.dsel&&S.dselFor===p.id?S.dsel:["todos"],dall=dsel.indexOf("todos")>=0;
     h+='<div class="card" style="gap:10px"><span class="lbl">Desvetar</span>'+
       (cur.length>1?'<span style="font-size:13px;font-weight:600">¿En qué locales se desveta?</span><div class="chips"><button type="button" class="chipb" data-dloc="todos" aria-pressed="'+dall+'">Todos los locales</button>'+cur.map(function(k){var o=LOCALES.filter(function(x){return x.k===k})[0];return '<button type="button" class="chipb" data-dloc="'+k+'" aria-pressed="'+(!dall&&dsel.indexOf(k)>=0)+'">'+esc(o?o.t:k)+'</button>'}).join("")+'</div>'+
@@ -253,7 +253,7 @@ function vEdit(){
   h+='<label class="field" for="ename"><span>Nombre <span class="opt">(opcional)</span></span><input id="ename" type="text" value="'+esc(E.name)+'"></label>';
   if(E.vetos.length>1){h+='<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:600">¿Cuál veto quiere editar?</span><div class="chips">'+E.vetos.map(function(x,k){return '<button type="button" class="chipb" data-vk="'+k+'" aria-pressed="'+(E.vk===k)+'">'+(k+1)+'° veto</button>'}).join("")+'</div></div>'}
   h+='<div class="card" style="gap:12px"><span class="lbl">'+(E.vk+1)+'° veto</span>'+vetoFields(v,["emot","elug"])+
-   '<div class="two"><label class="field" for="edes">Fecha de veto<input id="edes" type="date" max="'+TODAY+'" value="'+v.desde+'"></label>'+(isSop()?'<label class="field" for="ehas">Fecha de desveto<input id="ehas" type="date" value="'+(v.hasta||"")+'"></label>':'')+'</div>'+'</div>';
+   '<div class="two"><label class="field" for="edes">Fecha de veto<input id="edes" type="date" max="'+TODAY+'" value="'+v.desde+'"></label><label class="field" for="ehas">Fecha de desveto<input id="ehas" type="date" value="'+(v.hasta||"")+'"></label></div>'+'</div>';
   if(S.err)h+='<span class="err">'+S.err+'</span>';
   h+='<button class="btn navy" type="submit">Guardar cambios</button>';
   if(S.me&&S.me.role==="supremo")h+='<button type="button" class="btn" data-delperson="1" style="background:'+(S.confirmDel?"var(--red)":"transparent")+';color:'+(S.confirmDel?"#fff":"var(--redtext)")+';border:1.5px solid var(--red);height:48px;font-size:15px">'+(S.confirmDel?"Toque otra vez para borrar todo el registro":"Borrar registro (solo si fue un error)")+'</button>';
