@@ -114,7 +114,7 @@ function vStart(){
   if(S.booting||(S.busy&&S.view==="start"))return bootScreen(S.busy||"Cargando…");
   var setup=S.setup;
   return '<form class="start dark" id="'+(setup?"setupf":"loginf")+'" novalidate>'+
-   '<div class="shero"><img alt="Squadra Servicios Logísticos" src="'+LOGO+'"><h1>Vetados</h1><span class="ssub">Control de ingreso</span></div>'+
+   '<div class="shero"><img alt="Squadra Servicios Logísticos" src="'+LOGO+'"></div>'+
    (setup?'<div style="background:#0B3966;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.45;color:#D5DEEA"><b style="color:#fff">Configuración inicial.</b> Cree la primera cuenta de <b style="color:#fff">Soporte</b>.</div><label class="field" for="sname">Nombre<input id="sname" type="text" autocomplete="off"></label>':'')+
    '<label class="field" for="lu">Usuario<input id="lu" type="text" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label class="field" for="pw">Contraseña<input id="pw" type="password" autocomplete="'+(setup?"new-password":"current-password")+'" placeholder="'+(setup?"Mínimo 6 caracteres":"••••••")+'"></label>'+
    (setup?'<label class="field" for="pw2">Repita la contraseña<input id="pw2" type="password" autocomplete="new-password"></label>':'')+
