@@ -106,14 +106,15 @@ function header(title,backView,backLabel){return '<div class="top"><div class="r
 function vStart(){
   if(S.booting||(S.busy&&S.view==="start"))return bootScreen(S.busy||"Cargando…");
   var setup=S.setup;
-  return '<form class="start dark" id="'+(setup?"setupf":"loginf")+'" novalidate><div style="display:flex;flex-direction:column;align-items:center;gap:12px"><img alt="Squadra Servicios Logísticos" src="'+LOGO+'" style="width:170px;height:170px;border-radius:24px"><span style="color:#B9C7DA;font-size:14px">Control de ingreso · Vetados</span></div>'+
- (setup?'<div style="background:#0B3966;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.45;color:#D5DEEA"><b style="color:#fff">Configuración inicial.</b> Cree la primera cuenta de <b style="color:#fff">Soporte</b>. Esa persona crea todas las demás cuentas.</div><label class="field" for="sname">Nombre<input id="sname" type="text" autocomplete="off"></label>':'')+
- '<label class="field" for="lu">Usuario<input id="lu" type="text" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label class="field" for="pw">Contraseña<input id="pw" type="password" autocomplete="'+(setup?"new-password":"current-password")+'" placeholder="'+(setup?"Mínimo 6 caracteres":"••••••")+'"></label>'+
- (setup?'<label class="field" for="pw2">Repita la contraseña<input id="pw2" type="password" autocomplete="new-password"></label>':'')+
- (S.err?'<span class="err" style="color:#FFB4A9">'+S.err+'</span>':'')+
- 
- '<div style="flex:1"></div><button class="btn white" type="submit">'+(setup?"Crear cuenta de Soporte":"Entrar")+'</button>'+
- (Backend.isNative()||setup?'':'<a href="SquadraVetados.apk" style="color:#B9C7DA;font-size:13px;text-align:center">Descargar la app para Android</a>')+'</form>'}
+  var strip=["solar","sunsed","tremenda","delirio","escobar","once"].map(function(k){return lgo(k)}).join("");
+  return '<form class="start dark" id="'+(setup?"setupf":"loginf")+'" novalidate>'+
+   '<div class="shero"><img alt="Squadra Servicios Logísticos" src="'+LOGO+'"><h1>Vetados</h1><span class="ssub">Squadra Servicios Logísticos</span><div class="sstrip">'+strip+'</div></div>'+
+   (setup?'<div style="background:#0B3966;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.45;color:#D5DEEA"><b style="color:#fff">Configuración inicial.</b> Cree la primera cuenta de <b style="color:#fff">Soporte</b>.</div><label class="field" for="sname">Nombre<input id="sname" type="text" autocomplete="off"></label>':'')+
+   '<label class="field" for="lu">Usuario<input id="lu" type="text" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label class="field" for="pw">Contraseña<input id="pw" type="password" autocomplete="'+(setup?"new-password":"current-password")+'" placeholder="'+(setup?"Mínimo 6 caracteres":"••••••")+'"></label>'+
+   (setup?'<label class="field" for="pw2">Repita la contraseña<input id="pw2" type="password" autocomplete="new-password"></label>':'')+
+   (S.err?'<span class="err" style="color:#FFB4A9">'+S.err+'</span>':'')+
+   '<button class="btn red" type="submit" style="margin-top:4px">'+(setup?"Crear cuenta de Soporte":"Entrar")+'</button>'+
+   (Backend.isNative()||setup?'':'<a href="SquadraVetados.apk" style="color:#8FA0B8;font-size:13px;text-align:center">Descargar la app para Android</a>')+'</form>'}
 function vLogin(){return vStart()}
 function pin6(){var a=new Uint32Array(1);try{crypto.getRandomValues(a)}catch(_){a[0]=Math.floor(Math.random()*1e9)}return String(100000+a[0]%900000)}
 function slug(t){return norm(t).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"local"}
@@ -216,10 +217,15 @@ function vDetail(){
 function photoBox(list,delAttr,inputId,note){
   return '<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:600">Fotos <span style="color:var(--redtext)">(obligatorio, mínimo una)</span></span><div class="thumbs" style="gap:12px">'+list.map(function(o,k){return '<span style="position:relative"><span class="thumb" style="display:block;width:76px;height:76px;border-radius:14px;background-image:url('+o.src+')"></span>'+(o.del?'<button type="button" '+delAttr+'="'+o.k+'" aria-label="Quitar foto" style="position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:14px;border:2px solid var(--bg);background:var(--red);color:#fff;font-weight:700;line-height:1;padding:0">×</button>':'')+'</span>'}).join("")+
    '<label for="'+inputId+'" style="width:76px;height:76px;border-radius:14px;border:2px dashed var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:11px;font-weight:600;cursor:pointer">'+IC.cam+'Agregar<input id="'+inputId+'" type="file" accept="image/*" multiple hidden></label></div><span class="tsub" style="font-size:12px">'+note+'</span></div>'}
+function lugarSel(id,val){
+  var cur=LOCALES.filter(function(o){return o.t===val})[0];
+  var shown=val?(cur?lgo(cur.k,cur.t):'<span class="lgo" style="background:#2F5682">•</span>')+'<span>'+esc(val)+'</span>':'<span class="ph">Escoger el lugar</span>';
+  return '<div class="field"><span>Lugar del problema <span class="opt">(opcional)</span></span><input type="hidden" id="'+id+'" value="'+esc(val||"")+'"><details class="dd"><summary>'+shown+'</summary><div class="ddl"><button type="button" class="ddo" data-ddfor="'+id+'" data-ddval=""><span class="lgo" style="background:#2F5682">–</span><span>Sin definir</span></button>'+
+   LOCALES.map(function(o){return '<button type="button" class="ddo" data-ddfor="'+id+'" data-ddval="'+esc(o.t)+'">'+lgo(o.k,o.t)+'<span>'+esc(o.t)+'</span></button>'}).join("")+'</div></details></div>'}
 function vetoFields(o,ids,extra){
-  return '<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:600">¿En qué locales queda vetado?</span>'+locChips(locs(o),ids[0]==="fmot"?"data-floc":"data-eloc")+'</div>'+'<label class="field" for="'+ids[0]+'"><span>Motivo <span class="opt">(opcional)</span></span><textarea id="'+ids[0]+'" rows="2" placeholder="Qué pasó">'+esc(o.motivo)+'</textarea></label>'+
-   '<details class="more"'+((o.lugar||extra)&&o.lugar?' open':'')+'><summary>Más datos</summary>'+
-   '<label class="field" for="'+ids[1]+'"><span>Lugar del problema <span class="opt">(opcional)</span></span><input id="'+ids[1]+'" type="text" list="lugares" autocomplete="off" value="'+esc(o.lugar)+'"></label>'+lugares()+(extra||'')+'</details>'}
+  return '<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:600">¿En qué locales queda vetado?</span>'+locChips(locs(o),ids[0]==="fmot"?"data-floc":"data-eloc")+'</div>'+
+   lugarSel(ids[1],o.lugar)+
+   '<label class="field" for="'+ids[0]+'"><span>Motivo <span class="opt">(opcional)</span></span><textarea id="'+ids[0]+'" rows="2" placeholder="Qué pasó">'+esc(o.motivo)+'</textarea></label>'+(extra||'')}
 function vForm(){
   var f=S.form, p=f.pid?find(f.pid):null, nth=p?p.vetos.length+1:1;
   var h=header(p?"Volver a vetar":"Registrar veto",p&&f.fromDetail?"detail":"list","Cancelar")+'<form class="body" id="vform" novalidate>';
@@ -401,6 +407,7 @@ document.addEventListener("click",function(e){
   if(d.role){S.role=d.role;S.tab="vetados";S.q="";go("list");return}
   if(d.tab){S.tab=d.tab;S.selMode=false;S.sel={};render();return}
   if(d.loc){S.loc=d.loc;try{localStorage.setItem("squadra.loc",d.loc)}catch(_){}render();return}
+  if(d.ddfor){if(d.ddfor==="flug"){syncForm();S.form.lugar=d.ddval}else{syncEdit();S.edit.vetos[S.edit.vk].lugar=d.ddval}render();return}
   if(d.floc){syncForm();S.form.locales=toggleLoc(locs(S.form),d.floc);render();return}
   if(d.eloc){syncEdit();var ev=S.edit.vetos[S.edit.vk];ev.locales=toggleLoc(locs(ev),d.eloc);render();return}
   if(d.selmode){S.selMode=d.selmode==="1";S.sel={};S.confirmQuick=null;render();return}
