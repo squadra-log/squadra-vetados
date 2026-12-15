@@ -104,7 +104,7 @@
         if (a.reemplazada) { B.logout("Soporte le cambió la clave. Entre con la clave nueva.", true); return; }
         if (!a.activo) { B.logout("Esta cuenta está desactivada. Hable con Soporte.", true); return; }
         if (!started) { started = true; if (meUser !== SUPREMO) startDevice(user.uid); }
-        cb({ uid: user.uid, user: a.usuario, name: a.nombre, role: a.rol });
+        cb({ uid: user.uid, user: a.usuario, name: a.nombre, role: a.rol, cargo: a.cargo || "", lugar: a.lugar || "" });
       }, function(){ B.logout("No se pudo verificar la cuenta. Vuelva a entrar.", true); });
     });
   };
@@ -257,7 +257,7 @@
   /* ---------- Cuentas (solo Soporte) ---------- */
   B.listAccounts = function(){
     return db.collection("cuentas").get().then(function(s){
-      return s.docs.filter(function(d){ return !d.data().reemplazada; }).map(function(d){ var a = d.data(); return { uid: d.id, user: a.usuario, name: a.nombre, role: a.rol, off: !a.activo }; });
+      return s.docs.filter(function(d){ return !d.data().reemplazada; }).map(function(d){ var a = d.data(); return { uid: d.id, user: a.usuario, name: a.nombre, role: a.rol, off: !a.activo, cargo: a.cargo || "", lugar: a.lugar || "" }; });
     });
   };
   var second = null;
@@ -279,7 +279,7 @@
         var b = db.batch();
         function mk(conClave){
           var b = db.batch();
-          b.set(db.doc("cuentas/" + uid), { usuario: o.user, nombre: o.name, rol: o.role, activo: true, creado: ts() });
+          b.set(db.doc("cuentas/" + uid), { usuario: o.user, nombre: o.name, rol: o.role, cargo: o.cargo || "", lugar: o.lugar || "", activo: true, creado: ts() });
           b.set(db.doc("usuarios/" + o.user), { email: mail });
           if (conClave) b.set(db.doc("claves/" + uid), { clave: o.pass });
           return b.commit();
@@ -302,7 +302,7 @@
     }).then(function(n){
       return db.collection("cuentas/" + uid + "/dispositivos").get().then(function(s){
         var b = db.batch();
-        b.set(db.doc("cuentas/" + n.uid), { usuario: old.usuario, nombre: old.nombre, rol: old.rol, activo: true, creado: ts() });
+        b.set(db.doc("cuentas/" + n.uid), { usuario: old.usuario, nombre: old.nombre, rol: old.rol, cargo: old.cargo || "", lugar: old.lugar || "", activo: true, creado: ts() });
         b.set(db.doc("usuarios/" + old.usuario), { email: n.mail });
         b.set(db.doc("cuentas/" + uid), { usuario: old.usuario, nombre: old.nombre, rol: old.rol, activo: false, reemplazada: true });
         s.docs.forEach(function(x){ b.delete(x.ref); });
@@ -317,7 +317,7 @@
   B.updateAccount = function(uid, o){
     return db.doc("cuentas/" + uid).get().then(function(d){
       if (d.exists && protegida(d.data().usuario)) throw { code: "permission-denied" };
-      return db.doc("cuentas/" + uid).update({ nombre: o.name, rol: o.role, activo: !o.off });
+      return db.doc("cuentas/" + uid).update({ nombre: o.name, rol: o.role, cargo: o.cargo || "", lugar: o.lugar || "", activo: !o.off });
     });
   };
   B.deleteAccount = function(uid){

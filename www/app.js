@@ -100,6 +100,8 @@ var IC={
  phone:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>',
  pc:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
  pencil:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>',
+ check:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+ star:'<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>',
  store:'<svg aria-hidden="true" width="55%" height="55%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 4.5 4h15L21 9.5"/><path d="M3 9.5a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/><path d="M10 20v-5h4v5"/></svg>',
  prev:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
  next:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
@@ -157,13 +159,13 @@ function vList(){
   else ps=ps.slice().sort(function(a,b){return last(b).desde<last(a).desde?-1:1});
   var sortLbl=S.tab==="desvetados"?"fecha de desveto":"fecha de veto";
   var h=(S.offline?'<div class="offline">Sin internet: está viendo lo último que se cargó.</div>':'')+'<div class="top"><div class="row between"><div class="row"><img class="logo" alt="Squadra Servicios Logísticos" src="'+ICON+'\"><div><div class="eyebrow">Squadra · Control</div><h1>Vetados</h1></div></div><div class="row" style="gap:8px">'+(S.me&&S.me.role==="supremo"?'<button class="iconbtn" data-go="accounts" aria-label="Cuentas">'+IC.users+'</button>':'')+'<button class="iconbtn" data-menu="1" aria-label="Mi cuenta">'+IC.exit+'</button><button class="iconbtn" data-go="historial" aria-label="Ver historial">'+IC.hist+'</button></div></div>'+
-   (admin?'<span class="role admin">'+(S.me.role==="supremo"?"Soporte":"Administrador")+' · '+esc(S.me.name)+'</span>':'<span class="role view">Consulta · '+esc(S.me.name)+'</span>')+
+   '<button class="mechip" data-menu="1">'+polo(S.me.cargo,"sm")+'<span class="mct"><b>'+esc(S.me.name)+'</b><span>'+esc(cargoTxt(S.me)||(S.me.role==="supremo"?"Soporte":admin?"Administrador":"Consulta"))+'</span></span><span class="role '+(admin?"admin":"view")+'">'+(S.me.role==="supremo"?"Soporte":admin?"Admin":"Consulta")+'</span></button>'+
    '<label class="search" for="q">'+IC.search+'<input id="q" type="search" placeholder="Buscar por nombre" value="'+esc(S.q)+'"></label></div>';
   h+='<div class="vlocs" role="group" aria-label="Local">'+[{k:"todos",t:"Todos"}].concat(LOCALES).map(function(o){var n=S.people.filter(function(p){return inLocal(p,o.k)&&active(p)}).length;return '<button class="vloc" data-loc="'+o.k+'" aria-pressed="'+(S.loc===o.k)+'" aria-label="'+esc(o.t)+', '+n+' vetados">'+lgo(o.k,o.t,"vl")+'<span class="vt"><span class="vn">'+esc(o.t)+'</span><span class="vc">'+(n===1?"1 vetado":n+" vetados")+'</span></span></button>'}).join("")+'</div>';
   var selOn=isSop()&&S.selMode&&S.tab==="vetados";
   h+='<div class="tabs" role="group" aria-label="Estado">'+["vetados","desvetados","todos"].map(function(t){return '<button class="tab" data-tab="'+t+'" aria-pressed="'+(S.tab===t)+'">'+t[0].toUpperCase()+t.slice(1)+'</button>'}).join("")+'</div>';
   var word=S.tab==="todos"?(ps.length===1?"persona":"personas"):(ps.length===1?S.tab.slice(0,-1):S.tab);
-  if(isSop()&&S.tab==="vetados"&&S.ready&&ps.length)h+='<div class="selline">'+(selOn?'<span>Toque las fotos para marcar</span><button class="lnk" data-selmode="0">Cancelar</button>':'<button class="lnk" data-selmode="1">Seleccionar</button>')+'</div>';
+  if(isSop()&&S.tab==="vetados"&&S.ready&&ps.length)h+=selOn?'<div class="sweep on"><span class="swi">'+IC.check+'</span><span class="swt"><b>Barrido de desvetos</b><span>Toque las caras que ya no están vetadas. Quedan desvetadas en todos los locales, sin fecha.</span></span><button class="swx" data-selmode="0" aria-label="Salir del barrido">'+IC.close+'</button></div>':'<button class="sweep" data-selmode="1"><span class="swi">'+IC.check+'</span><span class="swt"><b>Barrido de desvetos</b><span>Marque varios y desvételos de una</span></span><span class="swg">'+IC.next+'</span></button>';
   h+='<div class="count">'+ps.length+' '+word+(S.loc!=="todos"?' en <b>'+esc(LOCALES.filter(function(o){return o.k===S.loc})[0].full)+'</b>':'')+(S.tab==="vetados"&&soon&&!q?'<br><span style="color:var(--greentext);font-weight:600">'+soon+(soon===1?" se desveta":" se desvetan")+' en los próximos 7 días</span>':'')+'</div><div class="grid">';
   if(!S.ready)h+='<div class="empty"><div class="spin" style="margin:0 auto 10px"></div>Cargando…</div>';else if(!ps.length)h+='<div class="empty">'+(q?"Nadie con ese nombre en esta lista."+(S.tab!=="todos"?' <br><button class="tab" data-tab="todos" style="margin-top:10px">Buscar en Todos</button>':''):"No hay personas en esta lista.")+'</div>';
   var lastMonth="";
@@ -173,10 +175,10 @@ function vList(){
     if(mk&&mk!==lastMonth){lastMonth=mk;var cnt=ps.filter(function(x){var y=last(x);return ((S.tab==="desvetados"?y.hasta:y.desde)||"").slice(0,7)===mk}).length;
       h+='<div class="month"><span>'+MESES[+mk.slice(5,7)-1]+' '+mk.slice(0,4)+'</span><span class="mc">'+cnt+'</span></div>'}
     var picked=selOn&&S.sel&&S.sel[p.id];
-    h+='<button class="tile'+(selOn?' pick':'')+(picked?' picked':'')+'" '+(selOn?'data-qpick="'+p.id+'" aria-pressed="'+!!picked+'"':'data-open="'+p.id+'"')+'>'+(selOn?'<span class="chk">'+(picked?'✓':'')+'</span>':'')+'<span class="face" style="'+face(p)+'">'+faceTxt(p)+'<span class="badge '+(a?"r":"g")+'">'+(a?"Vetado":"Desvetado")+'</span>'+(n>1&&a?'<span class="nth">'+n+'° veto</span>':'')+(a&&v.hasta&&days(TODAY,v.hasta)<=7?'<span class="soon">Sale en '+span(days(TODAY,v.hasta))+'</span>':'')+'</span><span class="tinfo"><span class="tname">'+(named(p)?esc(p.name):'Sin nombre')+'</span><span class="tsub">'+(a?"Desde "+fmt(v.desde):v.limpio?"Desvetado":"Desde "+fmt(v.hasta))+'</span>'+(S.loc==="todos"&&a?'<span class="tloc">'+tileLocs(v)+'</span>':'')+'</span></button>'});
+    h+='<button class="tile'+(selOn?' pick':'')+(picked?' picked':'')+'" '+(selOn?'data-qpick="'+p.id+'" aria-pressed="'+!!picked+'"':'data-open="'+p.id+'"')+'>'+(selOn?'<span class="chk">'+(picked?IC.check:'')+'</span>':'')+'<span class="face" style="'+face(p)+'">'+faceTxt(p)+'<span class="badge '+(a?"r":"g")+'">'+(a?"Vetado":"Desvetado")+'</span>'+(n>1&&a?'<span class="nth">'+n+'° veto</span>':'')+(a&&v.hasta&&days(TODAY,v.hasta)<=7?'<span class="soon">Sale en '+span(days(TODAY,v.hasta))+'</span>':'')+'</span><span class="tinfo">'+(named(p)?'<span class="tname">'+esc(p.name)+'</span>':'')+'<span class="tsub">'+(a?"Desde "+fmt(v.desde):v.limpio?"Desvetado":"Desde "+fmt(v.hasta))+'</span>'+(S.loc==="todos"&&a?'<span class="tloc">'+tileLocs(v)+'</span>':'')+'</span></button>'});
   h+='</div>';
   if(selOn){var ns=Object.keys(S.sel||{}).length;
-    h+='<div class="selbar"><button class="btn green" data-quick="sel"'+(ns?'':' disabled')+'>'+(ns?(S.confirmQuick==="sel"?'Toque otra vez para confirmar':'Desvetar ('+ns+')'):'Desvetar')+'</button></div>'}
+    h+='<div class="selbar"><div class="sbn"><b>'+ns+'</b><span>'+(ns===1?"marcado":"marcados")+'</span></div><button class="btn green'+(S.confirmQuick==="sel"?' pulse':'')+'" data-quick="sel"'+(ns?'':' disabled')+'>'+IC.check+(ns?(S.confirmQuick==="sel"?'Toque otra vez para confirmar':'Desvetar '+(ns===1?'1 persona':ns+' personas')):'Marque las caras')+'</button></div>'}
   else if(admin)h+='<button class="fab" data-new="1">'+IC.plus+'Nuevo veto</button>';
   return h;
 }
@@ -186,7 +188,7 @@ function vDetail(){
   var ph=p.photos.length?p.photos:(p.thumb?[p.thumb]:[]), i=Math.min(S.photo,Math.max(ph.length-1,0));
   var h='<div class="detail"><div class="top"><div class="row between"><button class="iconbtn" data-go="list" aria-label="Volver">'+IC.back+'</button><img class="logo sm" alt="Squadra" src="'+ICON+'\"></div>'+
    carousel(p,ph,i,admin)+
-   '<div style="display:flex;flex-direction:column;gap:6px"><div class="row" style="gap:6px;flex-wrap:wrap">'+(a?'<span class="pill r">Vetado</span>':'<span class="pill g">Desvetado · puede ingresar</span>')+(n>1&&!(v.limpio&&!isSop())?'<span class="pill w">'+(a?n+"° veto":n+" vetos antes")+'</span>':'')+'</div><h1 style="font-size:26px">'+esc(nm(p))+'</h1>'+'</div></div>';
+   '<div style="display:flex;flex-direction:column;gap:6px"><div class="row" style="gap:6px;flex-wrap:wrap">'+(a?'<span class="pill r">Vetado</span>':'<span class="pill g">Desvetado · puede ingresar</span>')+(n>1&&!(v.limpio&&!isSop())?'<span class="pill w">'+(a?n+"° veto":n+" vetos antes")+'</span>':'')+'</div>'+(named(p)?'<h1 style="font-size:26px">'+esc(p.name)+'</h1>':'')+'</div></div>';
   h+='<div class="body">';
   if(admin)h+='<div class="acts">'+(a?'<button class="btn" data-share="1" style="background:#25D366;color:#063A1C">'+IC.share+'Compartir</button>':'')+'<button class="btn navy" data-edit="1">'+IC.pencil+'Editar</button></div>';
   if(a){
@@ -208,7 +210,7 @@ function vDetail(){
     h+='<div class="card" style="gap:10px"><span class="lbl">Desvetar</span>'+
       (cur.length>1?'<span style="font-size:13px;font-weight:600">¿En qué locales se desveta?</span><div class="chips"><button type="button" class="chipb lc" data-dloc="todos" aria-pressed="'+dall+'">'+lgo("todos")+'Todos los locales</button>'+cur.map(function(k){var o=LOCALES.filter(function(x){return x.k===k})[0];return '<button type="button" class="chipb lc" data-dloc="'+k+'" aria-pressed="'+(!dall&&dsel.indexOf(k)>=0)+'">'+lgo(k,o?o.t:k)+esc(o?o.t:k)+'</button>'}).join("")+'</div>'+
         (dall?'':'<span class="tsub" style="font-size:12px">Sigue vetado en: '+esc(cur.filter(function(k){return dsel.indexOf(k)<0}).map(function(k){var o=LOCALES.filter(function(x){return x.k===k})[0];return o?o.t:k}).join(", ")||"ninguno")+'</span>'):'')+
-      '<label class="field" for="dv">Fecha de desveto<input id="dv" type="date" value="'+(v.hasta||TODAY)+'"></label>'+(S.err?'<span class="err">'+S.err+'</span>':'')+'<button class="btn green" data-desvetar="1">'+(dall?'Desvetar en todos':'Desvetar en los locales marcados')+'</button>'+(isSop()?'<button class="lnk" data-quick="one" style="align-self:center;margin-top:2px">'+(S.confirmQuick==="one"?'Toque otra vez para confirmar':'Desvetar total, sin fecha')+'</button>':'')+'</div>';
+      '<label class="field" for="dv">Fecha de desveto<input id="dv" type="date" value="'+(v.hasta||TODAY)+'"></label>'+(S.err?'<span class="err">'+S.err+'</span>':'')+'<button class="btn green" data-desvetar="1">'+(dall?'Desvetar en todos':'Desvetar en los locales marcados')+'</button>'+'</div>'+(isSop()?'<div class="card qd"><div class="qdh"><span class="swi">'+IC.check+'</span><span class="swt"><b>Desvetar total, sin fecha</b><span>Para el barrido: queda desvetado en todos los locales sin buscar fechas.</span></span></div><button class="btn green'+(S.confirmQuick==="one"?' pulse':'')+'" data-quick="one">'+(S.confirmQuick==="one"?'Toque otra vez para confirmar':'Desvetar ya')+'</button></div>':'');
   } else if(admin&&!a){
     h+='<button class="btn red" data-revetar="1">Volver a vetar</button>';
   } else {
@@ -219,6 +221,11 @@ function vDetail(){
 
 function tileLocs(v){var l=locs(v);if(l.indexOf("todos")>=0)return "Todos los locales";
   return l.map(function(k){var o=LOCALES.filter(function(x){return x.k===k})[0];return lgo(k,o?o.t:k,"xs")}).join("")}
+var CARGOS=["Coordinador","Filtro","Supervisor","Administrativo"];
+function poloColor(c){return /coordinador/i.test(c||"")?"#A7AFBA":"#15181E"}
+function polo(c,cls){var f=poloColor(c),dark=f!=="#A7AFBA",st=dark?"#2B3038":"#8A929D",lg=dark?"#fff":"#15181E";
+  return '<span class="polo'+(cls?' '+cls:'')+'" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M22 12 12 17 5 29l9 5 4-6v26h28V28l4 6 9-5-7-12-10-5c-1 4-5 7-10 7s-9-3-10-7z" fill="'+f+'" stroke="'+st+'" stroke-width="1.4" stroke-linejoin="round"/><path d="M22 12l5 9 5-4 5 4 5-9" fill="'+f+'" stroke="'+st+'" stroke-width="1.4" stroke-linejoin="round"/><path d="M32 17v10" stroke="'+st+'" stroke-width="1.4"/><circle cx="32" cy="21.5" r=".9" fill="'+st+'"/><circle cx="32" cy="25" r=".9" fill="'+st+'"/><path d="M39 30h7v4.2c0 2.3-1.6 3.8-3.5 4.6-1.9-.8-3.5-2.3-3.5-4.6z" fill="none" stroke="'+lg+'" stroke-width="1.3"/><path d="M40.6 32.2h3.8M40.8 34.4h3.4" stroke="'+lg+'" stroke-width="1"/></svg></span>'}
+function cargoTxt(c){var l=c.lugar?(LOCALES.filter(function(o){return o.k===c.lugar})[0]||{t:c.lugar}).t:"";return [c.cargo||"",c.lugar==="todos"?"Todos los locales":l].filter(Boolean).join(" · ")}
 function quePaso(v){
   return '<div class="card qp"><span class="lbl">Qué pasó</span>'+
    (v.lugar?'<div class="qpl">'+lgo(lugarKey(v.lugar),v.lugar,"md")+'<span style="display:flex;flex-direction:column;gap:1px"><span class="tsub">Lugar del problema</span><b>'+esc(v.lugar)+'</b></span></div>':'<div class="qpl"><span class="lgo md gen" style="background:var(--chip);color:var(--muted)">'+IC.pin+'</span><span style="display:flex;flex-direction:column;gap:1px"><span class="tsub">Lugar del problema</span><b style="color:var(--muted)">Sin definir</b></span></div>')+
@@ -232,17 +239,21 @@ function carousel(p,ph,i,admin){
   return '<div class="post"><div class="cart" data-cart="1">'+ph.map(function(src,k){return '<button class="slide" data-zoom="1" aria-label="Ver foto '+(k+1)+' en grande" style="background-image:url('+src+')"></button>'}).join("")+'</div>'+
    (loading&&p.nFotos>1?'<span class="ctr">Cargando fotos…</span>':many?'<span class="ctr">'+(i+1)+'/'+ph.length+'</span>':'')+
    (many?'<button class="nav l" data-step="-1" aria-label="Foto anterior">'+IC.prev+'</button><button class="nav r" data-step="1" aria-label="Foto siguiente">'+IC.next+'</button>':'')+
-   (admin?addPh():'')+'</div>'+
+   (admin?addPh()+(i>0&&!loading?'<button class="mkmain" data-mkmain="'+i+'">'+IC.star+'Poner de principal</button>':''):'')+(i===0&&many&&!loading?'<span class="mainb">Principal</span>':'')+'</div>'+
    (many?'<div class="dots">'+ph.map(function(_,k){return '<button class="dot" data-photo="'+k+'" aria-label="Foto '+(k+1)+'" aria-current="'+(k===i)+'"></button>'}).join("")+'</div>':'')}
 function addPh(){return '<label class="addph" for="addph">'+IC.plus+'Foto<input id="addph" type="file" accept="image/*" multiple hidden></label>'}
 function syncCar(el){if(!el||!el.clientWidth)return;var n=el.children.length,k=Math.max(0,Math.min(n-1,Math.round(el.scrollLeft/el.clientWidth)));if(k===S.photo)return;S.photo=k;
   document.querySelectorAll(".ctr").forEach(function(c){if(/\//.test(c.textContent))c.textContent=(k+1)+"/"+n});
   document.querySelectorAll(".dot").forEach(function(d,j){d.setAttribute("aria-current",j===k)})}
-function placeCar(){document.querySelectorAll(".cart").forEach(function(el){el.style.scrollBehavior="auto";el.scrollLeft=S.photo*el.clientWidth;el.style.scrollBehavior=""})}
+function placeCar(){document.querySelectorAll(".cart").forEach(function(el){var x=S.photo*el.clientWidth;if(Math.abs(el.scrollLeft-x)>2)el.scrollTo({left:x,behavior:"instant"})})}
 document.addEventListener("scroll",function(e){var t=e.target;if(t&&t.classList&&t.classList.contains("cart"))syncCar(t)},true);
-function photoBox(list,delAttr,inputId,note){
-  return '<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:600">Fotos <span style="color:var(--redtext)">(obligatorio, mínimo una)</span></span><div class="thumbs" style="gap:12px">'+list.map(function(o,k){return '<span style="position:relative"><span class="thumb" style="display:block;width:76px;height:76px;border-radius:14px;background-image:url('+o.src+')"></span>'+(o.del?'<button type="button" '+delAttr+'="'+o.k+'" aria-label="Quitar foto" style="position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:14px;border:2px solid var(--bg);background:var(--red);color:#fff;font-weight:700;line-height:1;padding:0">×</button>':'')+'</span>'}).join("")+
-   '<label for="'+inputId+'" style="width:76px;height:76px;border-radius:14px;border:2px dashed var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:11px;font-weight:600;cursor:pointer">'+IC.cam+'Agregar<input id="'+inputId+'" type="file" accept="image/*" multiple hidden></label></div><span class="tsub" style="font-size:12px">'+note+'</span></div>'}
+function photoBox(list,delAttr,inputId,note,mv){
+  var n=list.filter(function(o){return o.del}).length;
+  return '<div class="pbox"><div class="pbh"><span>Fotos</span><span class="req">Mínimo una</span></div><div class="pgrid">'+list.map(function(o,k){var first=k===0;
+     return '<div class="pcell'+(first?' main':'')+'"><span class="pimg" style="background-image:url('+o.src+')"></span>'+(first?'<span class="mainb">Principal</span>':'')+
+     (o.del?'<button type="button" class="pdel" '+delAttr+'="'+o.k+'" aria-label="Quitar foto">'+IC.close+'</button>':'')+
+     (mv&&o.del&&list.length>1?'<span class="pmv">'+(!first?'<button type="button" data-phmove="'+mv+':'+o.k+':main" aria-label="Poner de principal">'+IC.star+'</button><button type="button" data-phmove="'+mv+':'+o.k+':-1" aria-label="Mover a la izquierda">'+IC.prev+'</button>':'')+(k<list.length-1?'<button type="button" data-phmove="'+mv+':'+o.k+':1" aria-label="Mover a la derecha">'+IC.next+'</button>':'')+'</span>':'')+'</div>'}).join("")+
+   '<label for="'+inputId+'" class="padd">'+IC.cam+'<span>Agregar</span><input id="'+inputId+'" type="file" accept="image/*" multiple hidden></label></div>'+(list.length>1&&mv?'<span class="tsub">Con la estrella pone una foto de principal; con las flechas cambia el orden.</span>':'')+'</div>'}
 function lugarSel(id,val){
   var cur=LOCALES.filter(function(o){return o.t===val})[0];
   var shown=val?(cur?lgo(cur.k,cur.t):'<span class="lgo" style="background:#2F5682">•</span>')+'<span>'+esc(val)+'</span>':'<span class="ph">Escoger el lugar</span>';
@@ -268,7 +279,7 @@ function vForm(){
   if(p){h+='<div class="card" style="flex-direction:row;align-items:center;gap:12px"><span class="hface" style="'+face(p)+'">'+faceTxt(p)+'</span><span style="flex:1;display:flex;flex-direction:column;gap:2px;min-width:0"><b>'+esc(nm(p))+'</b><span class="tsub">Desvetado el '+fmt(last(p).hasta)+'</span>'+(f.fromDetail?'':'<button type="button" data-pick="" style="align-self:flex-start;border:0;background:none;padding:4px 0;color:var(--navy3);font-weight:600;font-size:13px;text-decoration:underline">Cambiar persona</button>')+'</span><span class="tag r" style="font-size:11px">Será '+nth+'° veto</span></div>'}
   if(f.mode==="nueva"||p){
     var list=(p?(p.photos.length?p.photos:(p.thumb?[p.thumb]:[])).map(function(src){return {src:src,del:false}}):[]).concat(f.photos.map(function(src,k){return {src:src,del:true,k:k}}));
-    h+=photoBox(list,"data-delfph","fph","");
+    h+=photoBox(list,"data-delfph","fph","",p?"":"f");
     if(!p)h+='<label class="field" for="fname"><span>Nombre <span class="opt">(opcional)</span></span><input id="fname" type="text" value="'+esc(f.name)+'"></label>';
     h+=vetoFields(f,["fmot","flug"],'<label class="field" for="fdes">Fecha de veto<input id="fdes" type="date" max="'+TODAY+'" value="'+f.desde+'"></label>');
     var durs=[["0","Sin definir"],["w1","1 semana"],["w2","2 semanas"],["w3","3 semanas"],["1","1 mes"],["2","2 meses"],["3","3 meses"],["6","6 meses"],["otra","Otra fecha"]];
@@ -285,7 +296,7 @@ function vForm(){
 function vEdit(){
   var E=S.edit, v=E.vetos[E.vk];
   var h=header("Editar","detail","Cancelar")+'<form class="body" id="eform" novalidate>';
-  h+=photoBox(E.photos.map(function(src,k){return {src:src,del:true,k:k}}),"data-delph","eph","");
+  h+=photoBox(E.photos.map(function(src,k){return {src:src,del:true,k:k}}),"data-delph","eph","","e");
   h+='<label class="field" for="ename"><span>Nombre <span class="opt">(opcional)</span></span><input id="ename" type="text" value="'+esc(E.name)+'"></label>';
   if(E.vetos.length>1){h+='<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:600">¿Cuál veto quiere editar?</span><div class="chips">'+E.vetos.map(function(x,k){return '<button type="button" class="chipb" data-vk="'+k+'" aria-pressed="'+(E.vk===k)+'">'+(k+1)+'° veto</button>'}).join("")+'</div></div>'}
   h+='<div class="card" style="gap:12px"><span class="lbl">'+(E.vk+1)+'° veto</span>'+vetoFields(v,["emot","elug"])+
@@ -315,18 +326,21 @@ function vShare(){
 
 function vAccounts(){
   return header("Cuentas","list")+'<div class="body" style="gap:10px">'+
-   (S.accLoading?'<div class="empty"><div class="spin" style="margin:0 auto 10px"></div>Cargando cuentas…</div>':'')+S.accounts.map(function(c){if(c.user==="soporte")return '<div class="hrow" style="cursor:default"><span class="hface" style="background:var(--navy)">'+esc(ini(c.name))+'</span><span class="info"><span style="font-size:15px;font-weight:600">'+esc(c.name)+'</span></span></div>';return '<button class="hrow" data-accopen="'+esc(c.uid)+'"><span class="hface" style="background:var(--navy)">'+esc(ini(c.name))+'</span><span class="info"><span style="font-size:15px;font-weight:600">'+esc(c.name)+(S.me.uid===c.uid?' <span style="font-weight:500;color:var(--muted)">(usted)</span>':'')+'</span><span class="why">Usuario: '+esc(c.user)+(S.devices?' · '+devsOf(c.uid).length+(devsOf(c.uid).length===1?' dispositivo':' dispositivos')+(function(n){return n?' · '+n+' en línea':''})(devsOf(c.uid).filter(function(d){return d.enLinea&&Date.now()-d.ultimoUso<7*60000}).length):'')+'</span></span>'+roleTag(c)+'</button>'}).join("")+
+   (S.accLoading?'<div class="empty"><div class="spin" style="margin:0 auto 10px"></div>Cargando cuentas…</div>':'')+S.accounts.map(function(c){if(c.user==="soporte")return '<div class="hrow" style="cursor:default">'+polo(c.cargo,"md")+'<span class="info"><span style="font-size:15px;font-weight:600">'+esc(c.name)+'</span></span></div>';return '<button class="hrow" data-accopen="'+esc(c.uid)+'">'+polo(c.cargo,"md")+'<span class="info"><span style="font-size:15px;font-weight:600">'+esc(c.name)+(S.me.uid===c.uid?' <span style="font-weight:500;color:var(--muted)">(usted)</span>':'')+'</span>'+(cargoTxt(c)?'<span class="why" style="color:var(--fg);font-weight:600">'+esc(cargoTxt(c))+'</span>':'')+'<span class="why">Usuario: '+esc(c.user)+(S.devices?' · '+devsOf(c.uid).length+(devsOf(c.uid).length===1?' dispositivo':' dispositivos')+(function(n){return n?' · '+n+' en línea':''})(devsOf(c.uid).filter(function(d){return d.enLinea&&Date.now()-d.ultimoUso<7*60000}).length):'')+'</span></span>'+roleTag(c)+'</button>'}).join("")+
    '<button class="btn navy" data-accnew="1" style="margin-top:6px">'+IC.plus+'Crear cuenta</button>'+
    '</div>'}
 function vAccForm(){
   var A=S.acc, own=A.orig&&A.orig===S.me.uid;
   var h=header(A.orig?"Editar cuenta":"Crear cuenta","accounts","Cancelar")+'<form class="body" id="aform" novalidate>'+
-   '<label class="field" for="aname">Nombre<input id="aname" type="text" value="'+esc(A.name)+'"></label>'+
+   '<div class="accprev">'+polo(A.cargo,"xl")+'<div><b>'+(esc(A.name)||"Nombre")+'</b><span>'+esc(cargoTxt(A)||"Cargo y lugar")+'</span><span class="pl">Polo '+(poloColor(A.cargo)==="#A7AFBA"?"gris":"negro")+'</span></div></div>'+
+   '<label class="field" for="aname">Nombre<input id="aname" type="text" placeholder="Ej. Juan Pérez" value="'+esc(A.name)+'"></label>'+
+   '<div class="field"><span>Cargo</span><div class="chips">'+CARGOS.map(function(c){return '<button type="button" class="chipb" data-acargo="'+c+'" aria-pressed="'+(A.cargo===c)+'">'+c+'</button>'}).join("")+'</div></div>'+
+   '<div class="field"><span>Lugar al que pertenece</span><div class="lgrid">'+[{k:"todos",t:"Todos los locales"}].concat(LOCALES).map(function(o){return '<button type="button" class="lgb'+(o.k==="todos"?' all':'')+'" data-alugar="'+o.k+'" aria-pressed="'+(A.lugar===o.k)+'">'+lgo(o.k,o.t)+'<span>'+esc(o.t)+'</span></button>'}).join("")+'</div></div>'+
    (A.orig?'<div class="card" style="gap:6px"><span class="tsub">Usuario</span><b>'+esc(A.user)+'</b>'+(S.claves&&S.claves[A.orig]&&!(S.newPass&&S.newPass.user===A.user)?'<span class="tsub" style="margin-top:6px">Clave</span><b style="font-size:20px;letter-spacing:.1em">'+esc(S.claves[A.orig])+'</b>':'')+
      (S.newPass&&S.newPass.user===A.user?'<div style="background:var(--greensoft);color:var(--greentext);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;font-weight:600">Clave nueva — entréguesela a la persona</span><span style="font-family:var(--display);font-size:32px;font-weight:800;letter-spacing:.12em">'+esc(S.newPass.pass)+'</span><span style="font-size:12px">Las sesiones abiertas con la clave anterior se cerraron.</span></div>':'')+
      (own?'':
       '<button type="button" class="btn" data-resetpass="1" style="height:46px;font-size:14px;background:'+(S.confirmReset?'var(--navy)':'var(--chip)')+';color:'+(S.confirmReset?'#fff':'var(--fg)')+'">'+(S.confirmReset?'Toque otra vez: se cierran sus sesiones':'Generar clave nueva (6 números)')+'</button>')+'</div>':
-   '<label class="field" for="auser">Usuario<input id="auser" type="text" autocapitalize="none" spellcheck="false" placeholder="Ej. filtro.norte" value="'+esc(A.user)+'"></label>'+
+   '<label class="field" for="auser">Usuario<input id="auser" type="text" autocapitalize="none" spellcheck="false" placeholder="Ej. solar" value="'+esc(A.user)+'"></label>'+
    '<div style="display:flex;gap:8px;align-items:flex-end"><label class="field" for="apass" style="flex:1">Contraseña<input id="apass" type="text" inputmode="numeric" autocomplete="off" placeholder="Mínimo 6 caracteres" value="'+esc(A.pass)+'"></label><button type="button" class="btn navy" data-genpass="1" style="width:auto;padding:0 16px;height:48px;font-size:14px">Generar</button></div>')+
    '<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:600">Tipo de cuenta</span><div class="seg" role="group" aria-label="Tipo de cuenta" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button type="button" data-arole="consulta" aria-pressed="'+(A.role==="consulta")+'">Consulta</button><button type="button" data-arole="admin" aria-pressed="'+(A.role==="admin")+'">Admin</button><button type="button" data-arole="supremo" aria-pressed="'+(A.role==="supremo")+'">Soporte</button></div>'+
    '</div>';
@@ -419,12 +433,14 @@ document.addEventListener("click",function(e){
   if(d.copy){var txt=document.getElementById("stext"),cb=document.getElementById("copybtn");
     var ok=function(){cb.textContent="Mensaje copiado"},fb=function(){txt.focus();txt.select();cb.textContent="Mensaje seleccionado: cópielo"};
     try{navigator.clipboard.writeText(txt.value).then(ok,fb)}catch(_){fb()}return}
-  if(d.accnew){S.newPass=null;S.acc={orig:null,name:"",user:"",pass:"",role:"consulta",off:false};S.confirmDel=false;go("accform");return}
-  if(d.accopen){if((S.accounts.filter(function(x){return x.uid===d.accopen})[0]||{}).user==="soporte")return;S.newPass=null;S.confirmReset=false;var c=S.accounts.filter(function(x){return x.uid===d.accopen})[0];S.acc={orig:c.uid,name:c.name,user:c.user,pass:"",role:c.role,off:!!c.off};S.confirmDel=false;go("accform");return}
+  if(d.accnew){S.newPass=null;S.acc={orig:null,name:"",user:"",pass:"",role:"consulta",off:false,cargo:"Filtro",lugar:""};S.confirmDel=false;go("accform");return}
+  if(d.accopen){if((S.accounts.filter(function(x){return x.uid===d.accopen})[0]||{}).user==="soporte")return;S.newPass=null;S.confirmReset=false;var c=S.accounts.filter(function(x){return x.uid===d.accopen})[0];S.acc={orig:c.uid,name:c.name,user:c.user,pass:"",role:c.role,off:!!c.off,cargo:c.cargo||"",lugar:c.lugar||""};S.confirmDel=false;go("accform");return}
   if(d.closedev){syncAcc();var cu=S.acc.orig,cid=d.closedev,dv=devsOf(cu).filter(function(x){return x.id===cid})[0];
     save("Cerrando sesión…",Backend.closeDevice(cu,cid),function(){openAccounts(true);notify("Sesión cerrada en "+(dv?dv.tipo:"el dispositivo"))});return}
   if(d.closealldev){syncAcc();var ca=S.acc.orig;save("Cerrando sesiones…",Backend.closeAllDevices(ca),function(){openAccounts(true);notify("Se cerraron todas las sesiones de esa cuenta")});return}
   if(d.aoff){syncAcc();S.acc.off=!S.acc.off;render();return}
+  if(d.acargo!==undefined){syncAcc();S.acc.cargo=d.acargo;render();return}
+  if(d.alugar!==undefined){syncAcc();S.acc.lugar=S.acc.lugar===d.alugar?"":d.alugar;render();return}
   if(d.arole){syncAcc();S.acc.role=d.arole;S.err="";render();return}
   if(d.delacc){syncAcc();if(!S.confirmDel){S.confirmDel=true;render();return}
     var gone=S.acc;S.confirmDel=false;
@@ -443,6 +459,10 @@ document.addEventListener("click",function(e){
     if(S.confirmQuick!==d.quick){S.confirmQuick=d.quick;render();clearTimeout(S.cqT);S.cqT=setTimeout(function(){S.confirmQuick=null;render()},4000);return}
     S.confirmQuick=null;clearTimeout(S.cqT);quickDesvetar(d.quick==="one"?[S.id]:Object.keys(S.sel||{}));return}
   if(d.open){go("detail",{id:d.open,photo:0});ensurePhotos(find(d.open));loadLog(d.open);return}
+  if(d.mkmain){var pm=find(S.id),mi=+d.mkmain;withPhotos(pm,function(){var ph=pm.photos.slice(),ids=pm.photoIds.slice();ph.unshift(ph.splice(mi,1)[0]);ids.unshift(ids.splice(mi,1)[0]);
+    save("Cambiando la foto principal…",Backend.updatePerson(pm.id,{name:pm.name,vetos:pm.vetos,remove:[],keepOrder:ids,photos:ph,photosChanged:true,log:whoLog("foto","Cambió la foto principal")}),function(){S.photo=0;ensurePhotos(find(pm.id));loadLog(pm.id);notify("Foto principal cambiada")})});return}
+  if(d.phmove){var pv=d.phmove.split(":"),T=pv[0]==="e"?S.edit:S.form,from=+pv[1],to=pv[2]==="main"?0:from+(+pv[2]);if(pv[0]==="e")syncEdit();else syncForm();
+    if(to>=0&&to<T.photos.length){T.photos.splice(to,0,T.photos.splice(from,1)[0]);if(T.ids)T.ids.splice(to,0,T.ids.splice(from,1)[0])}render();return}
   if(d.photo){var c0=document.querySelector(".cart");S.photo=+d.photo;if(c0)c0.scrollTo({left:S.photo*c0.clientWidth,behavior:"smooth"});else render();return}
   if(d.step){var c1=t.parentNode.querySelector(".cart"),n1=c1?c1.children.length:1;var k1=(S.photo+(+d.step)+n1)%n1;if(c1)c1.scrollTo({left:k1*c1.clientWidth,behavior:"smooth"});return}
   if(d["new"]){S.form=newForm({});go("form");return}
@@ -511,7 +531,7 @@ document.addEventListener("submit",function(e){
       if(A.pass.length<6){S.err="La contraseña debe tener al menos 6 caracteres.";render();return}}
     var others=S.accounts.filter(function(x){return x.role==="supremo"&&!x.off&&x.uid!==A.orig}).length;
     if((A.role!=="supremo"||A.off)&&others===0){S.err="Tiene que quedar al menos una cuenta de Soporte activa.";render();return}
-    var job=A.orig?Backend.updateAccount(A.orig,{name:A.name,role:A.role,off:!!A.off}):Backend.createAccount({name:A.name,user:A.user,pass:A.pass,role:A.role});
+    var job=A.orig?Backend.updateAccount(A.orig,{name:A.name,role:A.role,off:!!A.off,cargo:A.cargo,lugar:A.lugar}):Backend.createAccount({name:A.name,user:A.user,pass:A.pass,role:A.role,cargo:A.cargo,lugar:A.lugar});
     var was=A.orig,nm2=A.name;
     save(was?"Guardando…":"Creando cuenta…",job,function(){S.acc=null;openAccounts();notify(was?"Cuenta actualizada: "+nm2:"Cuenta creada: "+nm2)});return}
   if(e.target.id==="eform"){
@@ -605,7 +625,7 @@ function vDevices(uid){
 
 /* Menú "Mi cuenta" */
 function vMenu(){return '<div class="overlay"><div class="sheet" role="dialog" aria-label="Mi cuenta">'+
-  '<div class="row between"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-size:16px">'+esc(S.me?S.me.name:"")+'</b><span class="tsub">Usuario: '+esc(S.me?S.me.user:"")+'</span></span><button class="iconbtn" data-closemenu="1" aria-label="Cerrar" style="background:var(--chip);color:var(--fg)">'+IC.close+'</button></div>'+
+  '<div class="row between"><span class="row" style="gap:12px">'+polo(S.me&&S.me.cargo,"md")+'<span style="display:flex;flex-direction:column;gap:2px"><b style="font-size:16px">'+esc(S.me?S.me.name:"")+'</b><span class="tsub">'+esc(S.me?(cargoTxt(S.me)?cargoTxt(S.me)+" · ":"")+"Usuario: "+S.me.user:"")+'</span></span></span><button class="iconbtn" data-closemenu="1" aria-label="Cerrar" style="background:var(--chip);color:var(--fg)">'+IC.close+'</button></div>'+
   (S.me&&S.me.role==="supremo"?'<button class="menuitem" data-golocales="1">'+IC.pin+'Locales</button>':'')+
   '<button class="menuitem" data-logout="1" style="color:var(--redtext)">'+IC.exit+'Salir</button></div></div>'}
 function vPwd(){return header("Cambiar contraseña","list","Cancelar")+'<form class="body" id="pwdf" novalidate>'+
@@ -728,10 +748,10 @@ window.addEventListener("popstate",function(){
 (function(){
   var tm=null,start=null,shown=false,el=null;
   function close(){clearTimeout(tm);tm=null;if(el){var e2=el;el=null;e2.classList.remove("on");setTimeout(function(){e2.remove()},180)}}
-  function show(id){var p=find(id);if(!p)return;shown=true;var v=last(p),a=active(p);
+  function show(id){var p=find(id);if(!p)return;shown=true;try{window.getSelection().removeAllRanges()}catch(_){}var v=last(p),a=active(p);
     el=document.createElement("div");el.className="peek";
     var src=p.photos[0]||p.thumb;
-    el.innerHTML='<div class="pk"><div class="pki" style="'+(src?'background-image:url('+src+')':'background:'+p.color)+'"></div><div class="pkt"><b>'+esc(nm(p))+'</b><span>'+(a?'<i class="r">Vetado</i> desde '+fmt(v.desde):'<i class="g">Desvetado</i>')+(a&&v.lugar?' · '+esc(v.lugar):'')+'</span>'+(a&&v.motivo?'<span class="pkm">'+esc(v.motivo)+'</span>':'')+'</div></div>';
+    el.innerHTML='<div class="pk"><div class="pki" style="'+(src?'background-image:url('+src+')':'background:'+p.color)+'"></div><div class="pkt">'+(named(p)?'<b>'+esc(p.name)+'</b>':'')+'<span>'+(a?'<i class="r">Vetado</i> desde '+fmt(v.desde):'<i class="g">Desvetado</i>')+(a&&v.lugar?' · '+esc(v.lugar):'')+'</span>'+(a&&v.motivo?'<span class="pkm">'+esc(v.motivo)+'</span>':'')+'</div></div>';
     document.body.appendChild(el);requestAnimationFrame(function(){if(el)el.classList.add("on")});
     try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
     if(!p.photos.length&&p.nFotos)ensurePhotos(p,function(){var q=find(id),i=el&&el.querySelector(".pki");if(q&&i&&q.photos[0])i.style.backgroundImage="url("+q.photos[0]+")"})}
@@ -741,6 +761,7 @@ window.addEventListener("popstate",function(){
   ["pointerup","pointercancel"].forEach(function(n){document.addEventListener(n,function(){if(!shown){clearTimeout(tm);tm=null}else close()})});
   document.addEventListener("click",function(e){if(shown){shown=false;e.stopPropagation();e.preventDefault()}},true);
   document.addEventListener("contextmenu",function(e){if(e.target.closest&&e.target.closest(".tile"))e.preventDefault()});
+  document.addEventListener("selectstart",function(e){if(e.target.closest&&e.target.closest(".grid,.peek,.cart"))e.preventDefault()});
 })();
 render();
 window.__squadraReady=true;
