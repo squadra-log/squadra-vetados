@@ -11,7 +11,6 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(SeguridadPlugin.class);
         super.onCreate(savedInstanceState);
-        // Capturas bloqueadas por defecto; la app las permite solo a administradores y Soporte.
 
         // Botón "atrás" del celular: vuelve a la pantalla anterior de la app; en la pantalla principal sale de la app.
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
