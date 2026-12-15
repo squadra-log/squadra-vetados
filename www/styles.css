@@ -446,3 +446,15 @@ button:active,.vloc:active,.lgb:active,.chipb:active,.hrow:active{transform:scal
 .peek .pkt b{font-size:18px}
 .notif{border-radius:12px}
 .empty{color:var(--muted)}
+
+/* Foto de perfil: logo del lugar en círculo; cuello para coordinador, corona para la jefe */
+.av{position:relative;display:inline-flex;flex:none;width:44px;height:44px}
+.av .avi{width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 0 0 2px rgba(255,255,255,.12)}
+.av .avi img{width:72%;height:72%;object-fit:contain}
+.av .avi svg{width:55%;height:55%;color:#fff}
+.av .collar{position:absolute;left:12%;width:76%;bottom:-14%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.av .crown{position:absolute;left:50%;width:62%;top:-30%;transform:translateX(-50%) rotate(-8deg);filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+.av.sm{width:34px;height:34px}.av.md{width:44px;height:44px}.av.xl{width:76px;height:76px}
+.mechip .av.sm{margin:4px 2px}
+.accprev .av{margin:8px 4px}
+.hrow .av{margin:4px 0}
