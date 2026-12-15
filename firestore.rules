@@ -61,6 +61,11 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Claves que entrega Soporte: solo Soporte las ve
+    match /claves/{uid} {
+      allow read, write: if soporte();
+    }
+
     match /personas/{pid} {
       allow read: if activo();
       allow create, update: if admin();

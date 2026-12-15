@@ -33,7 +33,7 @@
   if (typeof firebase === "undefined") {
     // Sin la librería de Firebase no se puede hacer nada: se muestra un aviso claro.
     B.onSession = function(cb){ setTimeout(function(){ cb(null, "No hay conexión a internet. Revise la conexión y vuelva a abrir la app."); }, 0); };
-    ["needsSetup","login","setup","logout","watchPeople","getPhotos","createPerson","addVeto","setVetos","updatePerson","deletePerson","listAccounts","createAccount","updateAccount","deleteAccount","changePassword","shareImage","listDevices","closeDevice","closeAllDevices","resetPassword","saveLocales","getLog"].forEach(function(k){
+    ["needsSetup","login","setup","logout","watchPeople","getPhotos","createPerson","addVeto","setVetos","updatePerson","deletePerson","listAccounts","createAccount","updateAccount","deleteAccount","changePassword","shareImage","listDevices","closeDevice","closeAllDevices","resetPassword","saveLocales","getLog","getClaves"].forEach(function(k){
       B[k] = function(){ return Promise.reject(new Error("offline")); };
     });
     B.needsSetup = function(){ return Promise.resolve(false); };
@@ -272,9 +272,14 @@
       var uid = c.user.uid;
       return a2.signOut().then(function(){
         var b = db.batch();
-        b.set(db.doc("cuentas/" + uid), { usuario: o.user, nombre: o.name, rol: o.role, activo: true, creado: ts() });
-        b.set(db.doc("usuarios/" + o.user), { email: mail });
-        return b.commit();
+        function mk(conClave){
+          var b = db.batch();
+          b.set(db.doc("cuentas/" + uid), { usuario: o.user, nombre: o.name, rol: o.role, activo: true, creado: ts() });
+          b.set(db.doc("usuarios/" + o.user), { email: mail });
+          if (conClave) b.set(db.doc("claves/" + uid), { clave: o.pass });
+          return b.commit();
+        }
+        return mk(true).catch(function(e){ if (noPerm(e)) return mk(false); throw e; });
       });
     });
   };
@@ -295,9 +300,13 @@
         b.set(db.doc("usuarios/" + old.usuario), { email: n.mail });
         b.set(db.doc("cuentas/" + uid), { usuario: old.usuario, nombre: old.nombre, rol: old.rol, activo: false, reemplazada: true });
         s.docs.forEach(function(x){ b.delete(x.ref); });
-        return b.commit().then(function(){ return n.uid; });
+        var b2 = db.batch(); b2.set(db.doc("claves/" + n.uid), { clave: pass }); b2.delete(db.doc("claves/" + uid));
+        return b.commit().then(function(){ return b2.commit().catch(function(){}); }).then(function(){ return n.uid; });
       });
     });
+  };
+  B.getClaves = function(){
+    return db.collection("claves").get().then(function(s){ var m = {}; s.docs.forEach(function(d){ m[d.id] = d.data().clave; }); return m; }, function(){ return {}; });
   };
   B.updateAccount = function(uid, o){ return db.doc("cuentas/" + uid).update({ nombre: o.name, rol: o.role, activo: !o.off }); };
   B.deleteAccount = function(uid){
@@ -305,7 +314,7 @@
       return db.doc("cuentas/" + uid).get().then(function(c){
         var b = db.batch(); s.docs.forEach(function(d){ b.delete(d.ref); }); b.delete(db.doc("cuentas/" + uid));
         if (c.exists && c.data().usuario) b.delete(db.doc("usuarios/" + c.data().usuario));
-        return b.commit();
+        return b.commit().then(function(){ return db.doc("claves/" + uid).delete().catch(function(){}); });
       });
     });
   };

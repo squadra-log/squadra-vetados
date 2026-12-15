@@ -126,7 +126,7 @@ function vLocales(){
    '<button type="button" class="btn" data-locadd="1" style="background:var(--chip);color:var(--fg);height:48px;font-size:15px">'+IC.plus+'Agregar local</button>'+
    (S.err?'<span class="err">'+S.err+'</span>':'')+
    '<button type="button" class="btn navy" data-locsave="1">Guardar locales</button>'+
-   '<span class="tsub" style="font-size:12px">Si quita un local, las personas vetadas solo ahí siguen saliendo en "Todos".</span></div>'}
+   '</div>'}
 function saveLocales(){
   var L=S.locEdit.map(function(o){return {k:o.k,t:(o.t||"").trim()}}).filter(function(o){return o.t});
   var seen={};for(var i=0;i<L.length;i++){var n=norm(L[i].t);if(seen[n]){S.err="El local "+L[i].t+" está repetido.";render();return}seen[n]=1}
@@ -213,7 +213,7 @@ function photoBox(list,delAttr,inputId,note){
   return '<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:600">Fotos <span style="color:var(--redtext)">(obligatorio, mínimo una)</span></span><div class="thumbs" style="gap:12px">'+list.map(function(o,k){return '<span style="position:relative"><span class="thumb" style="display:block;width:76px;height:76px;border-radius:14px;background-image:url('+o.src+')"></span>'+(o.del?'<button type="button" '+delAttr+'="'+o.k+'" aria-label="Quitar foto" style="position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:14px;border:2px solid var(--bg);background:var(--red);color:#fff;font-weight:700;line-height:1;padding:0">×</button>':'')+'</span>'}).join("")+
    '<label for="'+inputId+'" style="width:76px;height:76px;border-radius:14px;border:2px dashed var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:11px;font-weight:600;cursor:pointer">'+IC.cam+'Agregar<input id="'+inputId+'" type="file" accept="image/*" multiple hidden></label></div><span class="tsub" style="font-size:12px">'+note+'</span></div>'}
 function vetoFields(o,ids){
-  return '<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:600">¿En qué locales queda vetado?</span>'+locChips(locs(o),ids[0]==="fmot"?"data-floc":"data-eloc")+'<span class="tsub" style="font-size:12px">Puede marcar varios. "Todos los locales" lo muestra en todas las listas.</span></div>'+'<label class="field" for="'+ids[0]+'"><span>Motivo <span class="opt">(opcional)</span></span><textarea id="'+ids[0]+'">'+esc(o.motivo)+'</textarea></label>'+
+  return '<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:600">¿En qué locales queda vetado?</span>'+locChips(locs(o),ids[0]==="fmot"?"data-floc":"data-eloc")+'</div>'+'<label class="field" for="'+ids[0]+'"><span>Motivo <span class="opt">(opcional)</span></span><textarea id="'+ids[0]+'">'+esc(o.motivo)+'</textarea></label>'+
    '<label class="field" for="'+ids[1]+'"><span>Lugar del problema <span class="opt">(opcional)</span></span><input id="'+ids[1]+'" type="text" list="lugares" autocomplete="off" value="'+esc(o.lugar)+'"></label>'+lugares()}
 function vForm(){
   var f=S.form, p=f.pid?find(f.pid):null, nth=p?p.vetos.length+1:1;
@@ -249,7 +249,7 @@ function vForm(){
 function vEdit(){
   var E=S.edit, v=E.vetos[E.vk];
   var h=header("Editar","detail","Cancelar")+'<form class="body" id="eform" novalidate>';
-  h+=photoBox(E.photos.map(function(src,k){return {src:src,del:true,k:k}}),"data-delph","eph","La primera foto es la que sale en el menú. Toque × para quitar una.");
+  h+=photoBox(E.photos.map(function(src,k){return {src:src,del:true,k:k}}),"data-delph","eph","");
   h+='<label class="field" for="ename"><span>Nombre <span class="opt">(opcional)</span></span><input id="ename" type="text" value="'+esc(E.name)+'"></label>';
   if(E.vetos.length>1){h+='<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:600">¿Cuál veto quiere editar?</span><div class="chips">'+E.vetos.map(function(x,k){return '<button type="button" class="chipb" data-vk="'+k+'" aria-pressed="'+(E.vk===k)+'">'+(k+1)+'° veto</button>'}).join("")+'</div></div>'}
   h+='<div class="card" style="gap:12px"><span class="lbl">'+(E.vk+1)+'° veto</span>'+vetoFields(v,["emot","elug"])+
@@ -286,12 +286,12 @@ function vAccForm(){
   var A=S.acc, own=A.orig&&A.orig===S.me.uid;
   var h=header(A.orig?"Editar cuenta":"Crear cuenta","accounts","Cancelar")+'<form class="body" id="aform" novalidate>'+
    '<label class="field" for="aname">Nombre<input id="aname" type="text" value="'+esc(A.name)+'"></label>'+
-   (A.orig?'<div class="card" style="gap:6px"><span class="tsub">Usuario</span><b>'+esc(A.user)+'</b>'+
+   (A.orig?'<div class="card" style="gap:6px"><span class="tsub">Usuario</span><b>'+esc(A.user)+'</b>'+(S.claves&&S.claves[A.orig]&&!(S.newPass&&S.newPass.user===A.user)?'<span class="tsub" style="margin-top:6px">Clave</span><b style="font-size:20px;letter-spacing:.1em">'+esc(S.claves[A.orig])+'</b>':'')+
      (S.newPass&&S.newPass.user===A.user?'<div style="background:var(--greensoft);color:var(--greentext);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;font-weight:600">Clave nueva — entréguesela a la persona</span><span style="font-family:var(--display);font-size:32px;font-weight:800;letter-spacing:.12em">'+esc(S.newPass.pass)+'</span><span style="font-size:12px">Las sesiones abiertas con la clave anterior se cerraron.</span></div>':'')+
      (own?'':
       '<button type="button" class="btn" data-resetpass="1" style="height:46px;font-size:14px;background:'+(S.confirmReset?'var(--navy)':'var(--chip)')+';color:'+(S.confirmReset?'#fff':'var(--fg)')+'">'+(S.confirmReset?'Toque otra vez: se cierran sus sesiones':'Generar clave nueva (6 números)')+'</button>')+'</div>':
    '<label class="field" for="auser">Usuario<input id="auser" type="text" autocapitalize="none" spellcheck="false" placeholder="Ej. filtro.norte" value="'+esc(A.user)+'"></label>'+
-   '<div style="display:flex;gap:8px;align-items:flex-end"><label class="field" for="apass" style="flex:1">Contraseña<input id="apass" type="text" inputmode="numeric" autocomplete="off" placeholder="Mínimo 6 caracteres" value="'+esc(A.pass)+'"></label><button type="button" class="btn navy" data-genpass="1" style="width:auto;padding:0 16px;height:48px;font-size:14px">Generar</button></div><span class="tsub" style="font-size:12px;margin-top:-8px">Anote la contraseña y entréguesela a la persona. Ella la puede cambiar después en "Mi cuenta".</span>')+
+   '<div style="display:flex;gap:8px;align-items:flex-end"><label class="field" for="apass" style="flex:1">Contraseña<input id="apass" type="text" inputmode="numeric" autocomplete="off" placeholder="Mínimo 6 caracteres" value="'+esc(A.pass)+'"></label><button type="button" class="btn navy" data-genpass="1" style="width:auto;padding:0 16px;height:48px;font-size:14px">Generar</button></div>')+
    '<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:600">Tipo de cuenta</span><div class="seg" role="group" aria-label="Tipo de cuenta" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button type="button" data-arole="consulta" aria-pressed="'+(A.role==="consulta")+'">Consulta</button><button type="button" data-arole="admin" aria-pressed="'+(A.role==="admin")+'">Admin</button><button type="button" data-arole="supremo" aria-pressed="'+(A.role==="supremo")+'">Soporte</button></div>'+
    '</div>';
   if(A.orig&&!own)h+='<button type="button" class="btn" data-aoff="1" style="height:48px;font-size:15px;background:'+(A.off?"var(--green)":"var(--chip)")+';color:'+(A.off?"#fff":"var(--fg)")+'">'+(A.off?"Activar cuenta otra vez":"Desactivar cuenta (quitar acceso)")+'</button>'+(A.off?'<span class="err">Esta cuenta está desactivada: no puede entrar.</span>':'');
@@ -547,7 +547,7 @@ function addDetailPhoto(src){var p=find(S.id);if(!p)return;
   withPhotos(p,function(){save("Guardando foto…",Backend.updatePerson(p.id,{name:p.name,vetos:p.vetos,remove:[],keepOrder:p.photoIds.concat([null]),photos:p.photos.concat([src]),photosChanged:true,log:whoLog("foto","Subió 1 foto")}),function(){ensurePhotos(find(p.id));loadLog(p.id)})})}
 
 /* Cuentas */
-function openAccounts(stay){S.accLoading=true;if(!stay)go("accounts");else render();
+function openAccounts(stay){Backend.getClaves().then(function(m){S.claves=m;render()});S.accLoading=true;if(!stay)go("accounts");else render();
   Promise.all([Backend.listAccounts(),Backend.listDevices().catch(function(){return null})]).then(function(r){S.accLoading=false;if(!S.me||(S.view!=="accounts"&&S.view!=="accform"))return;S.accounts=r[0].sort(function(a,b){return a.name.localeCompare(b.name)});S.devices=r[1];render()},function(err){S.accLoading=false;S.err=Backend.message(err);render()})}
 function devsOf(uid){return (S.devices||[]).filter(function(d){return d.uid===uid}).sort(function(a,b){return b.ultimoUso-a.ultimoUso})}
 function ago(ms){if(!ms)return "—";var m=Math.round((Date.now()-ms)/60000);if(m<2)return "ahora";if(m<60)return "hace "+m+" min";var h=Math.round(m/60);if(h<24)return "hace "+h+(h===1?" hora":" horas");var d=new Date(ms);return fmt(iso(d))}
@@ -568,7 +568,6 @@ function vDevices(uid){
 function vMenu(){return '<div class="overlay"><div class="sheet" role="dialog" aria-label="Mi cuenta">'+
   '<div class="row between"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-size:16px">'+esc(S.me?S.me.name:"")+'</b><span class="tsub">Usuario: '+esc(S.me?S.me.user:"")+'</span></span><button class="iconbtn" data-closemenu="1" aria-label="Cerrar" style="background:var(--chip);color:var(--fg)">'+IC.close+'</button></div>'+
   (S.me&&S.me.role==="supremo"?'<button class="menuitem" data-golocales="1">'+IC.pin+'Locales</button>':'')+
-  '<button class="menuitem" data-pwd="1">'+IC.lock+'Cambiar mi contraseña</button>'+
   '<button class="menuitem" data-logout="1" style="color:var(--redtext)">'+IC.exit+'Salir</button></div></div>'}
 function vPwd(){return header("Cambiar contraseña","list","Cancelar")+'<form class="body" id="pwdf" novalidate>'+
   '<label class="field" for="pold">Contraseña actual<input id="pold" type="password" autocomplete="current-password"></label>'+
@@ -589,18 +588,18 @@ function fichaImage(p){
     var img=r[0],ic=r[1];
     g.fillStyle="#03264C";g.fillRect(0,0,W,H);
     if(ic)g.drawImage(ic,40,26,68,68);
-    g.fillStyle="#B9C7DA";g.font="600 26px Inter, Arial, sans-serif";g.fillText("SQUADRA · FICHA DE VETO",126,72);
+    g.fillStyle="#B9C7DA";g.font="600 26px system-ui, Arial, sans-serif";g.fillText("SQUADRA · FICHA DE VETO",126,72);
     var s=Math.max(W/img.width,900/img.height);g.save();g.beginPath();g.rect(0,120,W,900);g.clip();
     g.drawImage(img,(W-img.width*s)/2,120+(900-img.height*s)/2,img.width*s,img.height*s);g.restore();
-    var y=1080;g.font="700 30px Inter, Arial, sans-serif";
+    var y=1080;g.font="700 30px system-ui, Arial, sans-serif";
     g.fillStyle="#B42318";g.fillRect(40,y-40,170,56);g.fillStyle="#fff";g.fillText("VETADO",62,y-2);
     if(n>1){g.fillStyle="#fff";g.fillRect(226,y-40,170,56);g.fillStyle="#03264C";g.fillText(n+"° veto",250,y-2)}
     y+=70;
-    if(named){g.fillStyle="#fff";g.font="800 54px Montserrat, Arial, sans-serif";g.fillText(p.name.trim().slice(0,28),40,y+20);y+=72}
-    g.font="500 30px Inter, Arial, sans-serif";g.fillStyle="#B9C7DA";g.fillText("Vetado desde",40,y+10);if(v.hasta)g.fillText("Se desveta",470,y+10);
-    g.fillStyle="#fff";g.font="700 38px Inter, Arial, sans-serif";g.fillText(fmt(v.desde),40,y+58);if(v.hasta)g.fillText(fmt(v.hasta),470,y+58);y+=110;
-    g.font="500 30px Inter, Arial, sans-serif";g.fillStyle="#B9C7DA";g.fillText("Vetado en",40,y+10);
-    g.fillStyle="#fff";g.font="700 34px Inter, Arial, sans-serif";wrap(g,locText(v),40,y+56,W-80,42,2);
+    if(named){g.fillStyle="#fff";g.font="700 54px system-ui, Arial, sans-serif";g.fillText(p.name.trim().slice(0,28),40,y+20);y+=72}
+    g.font="500 30px system-ui, Arial, sans-serif";g.fillStyle="#B9C7DA";g.fillText("Vetado desde",40,y+10);if(v.hasta)g.fillText("Se desveta",470,y+10);
+    g.fillStyle="#fff";g.font="700 38px system-ui, Arial, sans-serif";g.fillText(fmt(v.desde),40,y+58);if(v.hasta)g.fillText(fmt(v.hasta),470,y+58);y+=110;
+    g.font="500 30px system-ui, Arial, sans-serif";g.fillStyle="#B9C7DA";g.fillText("Vetado en",40,y+10);
+    g.fillStyle="#fff";g.font="700 34px system-ui, Arial, sans-serif";wrap(g,locText(v),40,y+56,W-80,42,2);
     return c.toDataURL("image/png");
   });
 }
