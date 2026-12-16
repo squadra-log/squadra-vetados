@@ -165,6 +165,7 @@ function vList(){
   var selOn=isSop()&&S.selMode&&S.tab==="vetados";
   h+='<div class="tabs" role="group" aria-label="Estado">'+["vetados","desvetados","todos"].map(function(t){return '<button class="tab" data-tab="'+t+'" aria-pressed="'+(S.tab===t)+'">'+t[0].toUpperCase()+t.slice(1)+'</button>'}).join("")+'</div>';
   var word=S.tab==="todos"?(ps.length===1?"persona":"personas"):(ps.length===1?S.tab.slice(0,-1):S.tab);
+  if(isSop()&&S.tab==="vetados"&&S.ready&&ps.length)h+=selOn?'<div class="sweep on"><span class="swi">'+IC.check+'</span><span class="swt"><b>Seleccionar para desvetar</b><span>Toque las caras. Quedan desvetadas en todos los locales.</span></span><button class="swx" data-selmode="0" aria-label="Cancelar selección">'+IC.close+'</button></div>':'<button class="selpill" data-selmode="1">'+IC.check+'Seleccionar</button>';
   h+='<div class="count">'+ps.length+' '+word+(S.loc!=="todos"?' en <b>'+esc(LOCALES.filter(function(o){return o.k===S.loc})[0].full)+'</b>':'')+(S.tab==="vetados"&&soon&&!q?'<br><span style="color:var(--greentext);font-weight:600">'+soon+(soon===1?" se desveta":" se desvetan")+' en los próximos 7 días</span>':'')+'</div><div class="grid">';
   if(!S.ready)h+='<div class="empty"><div class="spin" style="margin:0 auto 10px"></div>Cargando…</div>';else if(!ps.length)h+='<div class="empty">'+(q?"Nadie con ese nombre en esta lista."+(S.tab!=="todos"?' <br><button class="tab" data-tab="todos" style="margin-top:10px">Buscar en Todos</button>':''):"No hay personas en esta lista.")+'</div>';
   var lastMonth="";
