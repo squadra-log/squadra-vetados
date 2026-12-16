@@ -23,12 +23,6 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // Horarios de uso de los filtros por local (los define Soporte)
-    match /sistema/horarios {
-      allow read: if activo();
-      allow write: if soporte();
-    }
-
     // Nombres de locales (los edita Soporte)
     match /sistema/locales {
       allow read: if activo();
@@ -78,7 +72,7 @@ service cloud.firestore {
           && request.resource.data.usuario == resource.data.usuario
           && request.resource.data.reemplazada == true && request.resource.data.activo == false)
         || (coord() && resource.data.rol == 'consulta'
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bloqueoHasta', 'permisoHasta']));
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['activo']));
       allow delete: if soporte() && resource.data.usuario != 'soporte';
     }
 

@@ -465,24 +465,7 @@ button:active,.vloc:active,.lgb:active,.chipb:active,.hrow:active{transform:scal
 .selpill svg{width:15px;height:15px}
 .pc .selpill{right:32px}
 
-/* Horarios, fuera de horario, tres puntos */
 .dots3{color:#B9C7DA;display:flex;align-items:center;padding:0 2px}
-.closed{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:32px;text-align:center}
-.closed img{width:130px;height:130px;border-radius:28px;opacity:.9}
-.closed h2{font-size:24px;font-weight:800;margin:6px 0 0}
-.closed p{color:var(--muted);line-height:1.5;margin:0 0 8px}
-.hlist{display:flex;flex-direction:column;gap:6px}
-.hday{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;min-height:52px}
-.hday b{width:84px;font-size:14px}
-.hday:not(.on) b{color:var(--muted)}
-.hin{flex:1;min-width:0;height:38px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);padding:0 8px;font:inherit;font-size:14px}
-.hsw{width:42px;height:26px;border-radius:13px;border:0;background:var(--line);padding:3px;flex:none;display:flex}
-.hsw span{width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
-.hsw[aria-pressed="true"]{background:#16A34A}
-.hsw[aria-pressed="true"] span{transform:translateX(16px)}
-.hday{flex-wrap:wrap}
-.htm{flex-basis:100%;display:flex;gap:8px;align-items:center;padding:2px 0 2px 52px}
-.hin{height:40px}
 .fcard{display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px}
 .fbt{display:flex;gap:6px}
 .nkey{height:40px;font-size:13px;background:transparent;border:1.5px solid var(--line);color:var(--fg)}
@@ -493,13 +476,6 @@ button:active,.vloc:active,.lgb:active,.chipb:active,.hrow:active{transform:scal
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .facts .nkey{padding:0 6px;font-size:12.5px;gap:5px}
 .facts .nkey svg{width:15px;height:15px}
-.fban{display:flex;align-items:center;gap:8px;border-radius:8px;padding:8px 10px;font-size:13px;font-weight:600}
-.fban span{flex:1}.fban svg{width:16px;height:16px}
-.fban button{border:0;border-radius:6px;padding:6px 10px;font-weight:700;font-size:12px}
-.fban.off{background:rgba(180,35,24,.18);color:#FCA5A5}.fban.off button{background:#B42318;color:#fff}
-.fban.ok{background:rgba(14,107,92,.2);color:var(--greentext)}.fban.ok button{background:var(--chip);color:var(--fg)}
-.fperm{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.fperm .tsub{flex-basis:100%}
 .facts .nkey{white-space:nowrap}
 .iconbtn.help{font-size:19px;font-weight:800}
 .helps{max-height:82vh;overflow-y:auto;gap:4px}
@@ -509,3 +485,6 @@ button:active,.vloc:active,.lgb:active,.chipb:active,.hrow:active{transform:scal
 .eyebrow{white-space:nowrap}
 .top .row[style*="gap:8px"]{gap:6px!important}
 .top .row[style*="gap:8px"] .iconbtn{width:40px;height:40px}
+
+.nkey.on{border-color:#16A34A;color:var(--greentext)}
+.facts{grid-template-columns:repeat(2,minmax(0,1fr))}

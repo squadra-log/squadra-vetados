@@ -19,7 +19,7 @@ function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){retur
 function ini(n){return n.trim().split(/\s+/).slice(0,2).map(function(w){return w[0]}).join("").toUpperCase()}
 var L = "";
 
-function roleTag(c){return c.off?'<span class="tag r">Desactivada</span>':''}
+function roleTag(c){return c.off?'<span class="tag r">Apagada</span>':''}
 var S = {people:[],accounts:[],photoCache:{},ready:false,busy:"",offline:false,menu:false,me:null,share:false,acc:null,confirmDel:false,role:null,view:"start",tab:"vetados",q:"",id:null,photo:0,form:null,err:""};
 
 function last(p){return p.vetos[p.vetos.length-1]}
@@ -102,7 +102,6 @@ var IC={
  pencil:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>',
  check:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
  star:'<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>',
- clock:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
  more:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>',
  refresh:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.9-3.9L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14.9 3.9L20 15"/><path d="M20 20v-5h-5"/></svg>',
  store:'<svg aria-hidden="true" width="55%" height="55%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 4.5 4h15L21 9.5"/><path d="M3 9.5a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/><path d="M10 20v-5h4v5"/></svg>',
@@ -242,39 +241,11 @@ function vetadoPor(p){var l=S.logs&&S.logs[p.id];if(!l||l==="error")return "";
   var ve=srt.filter(function(y){return VETO[y.tipo]})[0],de=!a?srt.filter(function(y){return DESV[y.tipo]})[0]:null;
   if(!ve&&!de)return "";
   return '<div class="card" style="gap:12px">'+(ve?quienRow("Lo vetó",ve,"#B42318"):'')+(de?quienRow("Lo desvetó",de,"#0E6B5C"):'')+'</div>'}
-var DIAS=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
-function hm(t){var p=String(t||"").split(":");return (+p[0]||0)*60+(+p[1]||0)}
-function hora12(t){var m=hm(t),h=Math.floor(m/60),mm=m%60;return ((h%12)||12)+(mm?":"+(mm<10?"0":"")+mm:"")+(h<12?" a. m.":" p. m.")}
-function bogota(){var d=new Date(Date.now()-5*3600e3);return {d:d.getUTCDay(),m:d.getUTCHours()*60+d.getUTCMinutes()}}
-function abiertoLocal(k,now){var H=S.hor&&S.hor[k];if(!H)return true;now=now||bogota();
-  var t=H[now.d],y=H[(now.d+6)%7];
-  if(t&&t.on){var a=hm(t.a),b=hm(t.b);if(b>a?now.m>=a&&now.m<b:now.m>=a)return true}
-  if(y&&y.on){var a2=hm(y.a),b2=hm(y.b);if(b2<=a2&&now.m<b2)return true}
-  return false}
-function bloqueado(){if(!S.me||S.me.role!=="consulta"||!S.hor)return false;if(S.me.permisoHasta>Date.now())return false;var k=S.me.lugar;
-  if(!k||k==="todos")return !LOCALES.some(function(o){return abiertoLocal(o.k)})&&LOCALES.some(function(o){return S.hor[o.k]});
-  return !abiertoLocal(k)}
-function proxApertura(k){var H=S.hor&&S.hor[k];if(!H)return "";var n=bogota();
-  for(var i=0;i<7;i++){var d=(n.d+i)%7,t=H[d];if(t&&t.on&&(i>0||hm(t.a)>n.m))return (i===0?"hoy":i===1?"mañana":"el "+DIAS[d].toLowerCase())+" a las "+hora12(t.a)}return ""}
-function vCerrado(){var k=S.me.lugar,lg=lugarNom(k),px=k&&k!=="todos"?proxApertura(k):"";
-  return '<div class="closed"><img alt="Squadra" src="'+LOGO+'"><h2>Fuera de horario</h2><p>'+(lg&&k!=="todos"?esc(lg)+' está cerrado ahora.':'Los locales están cerrados ahora.')+(px?'<br>La app se abre '+px:'')+'</p><button class="btn navy" data-logout="1">'+IC.exit+'Salir</button><button class="iconbtn help" data-help="1" aria-label="Ayuda" style="background:var(--chip);color:var(--fg)">?</button></div>'+(S.help?vHelp():'')}
-function vHorarios(){var H=S.horEdit||{},k=S.horLoc||(LOCALES[0]&&LOCALES[0].k),L=H[k];
-  var h=header("Horarios de los filtros","list","Cancelar")+'<div class="body" style="gap:12px"><span class="tsub">Fuera de este horario las cuentas de filtro de cada local no pueden abrir la app ni la página. Coordinadores, jefe y Soporte no tienen horario.</span>'+
-   '<div class="vlocs" style="padding:0;margin:0 -16px;padding:0 16px">'+LOCALES.map(function(o){return '<button type="button" class="vloc" data-horloc="'+o.k+'" aria-pressed="'+(o.k===k)+'">'+lgo(o.k,o.t,"vl")+'<span class="vt"><span class="vn">'+esc(o.t)+'</span><span class="vc">'+(H[o.k]?"Con horario":"Sin horario")+'</span></span></button>'}).join("")+'</div>';
-  if(!L)h+='<div class="card" style="align-items:center;text-align:center;gap:10px"><span class="tsub">Este local no tiene horario: sus filtros pueden entrar a cualquier hora.</span><button type="button" class="btn navy" data-horon="1">'+IC.clock+'Ponerle horario</button></div>';
-  else{h+='<div class="hlist">'+[1,2,3,4,5,6,0].map(function(d){var t=L[d]||{on:false,a:"20:00",b:"04:00"};
-      return '<div class="hday'+(t.on?' on':'')+'"><button type="button" class="hsw" data-hday="'+d+'" aria-pressed="'+!!t.on+'" aria-label="'+DIAS[d]+' abierto"><span></span></button><b>'+DIAS[d]+'</b>'+(t.on?'<span class="tsub" style="flex:1;color:var(--greentext);font-weight:600">'+hora12(t.a)+' a '+hora12(t.b)+'</span><span class="htm"><input type="time" class="hin" data-d="'+d+'" data-f="a" value="'+t.a+'" aria-label="Abre el '+DIAS[d]+'"><span class="tsub">a</span><input type="time" class="hin" data-d="'+d+'" data-f="b" value="'+t.b+'" aria-label="Cierra el '+DIAS[d]+'"></span>':'<span class="tsub" style="flex:1">Cerrado</span>')+'</div>'}).join("")+'</div>'+
-    '<span class="tsub">Si cierra después de medianoche, ponga la hora de cierre del día siguiente (por ejemplo 9:00 p. m. a 4:00 a. m.).</span>'+
-    '<div class="row" style="gap:10px"><button type="button" class="btn" style="flex:1;background:var(--chip);color:var(--fg)" data-horcopy="1">Copiar a los demás locales</button><button type="button" class="btn" style="flex:1;background:transparent;border:1.5px solid var(--red);color:var(--redtext)" data-horoff="1">Quitar horario</button></div>'}
-  return h+(S.err?'<p class="err">'+esc(S.err)+'</p>':'')+'<button type="button" class="btn green" data-horsave="1">'+IC.check+'Guardar horarios</button></div>'}
-function syncHor(){document.querySelectorAll(".hin").forEach(function(i){var L=S.horEdit[S.horLoc];if(L&&L[i.dataset.d])L[i.dataset.d][i.dataset.f]=i.value})}
-function finNoche(){var n=new Date(Date.now()-5*3600e3),t=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate(),10)+5*3600e3;if(n.getUTCHours()>=10)t+=86400e3;return t}
 function horaDe(ms){return new Date(ms).toLocaleTimeString("es-CO",{hour:"numeric",minute:"2-digit",timeZone:"America/Bogota"})}
 function hace(ms){var m=Math.round((Date.now()-ms)/60000);return m<1?"hace un momento":m<60?"hace "+m+" min":m<1440?"hace "+Math.round(m/60)+" h":"hace "+Math.round(m/1440)+" días"}
 function estadoFiltro(x){var d=x.devs||[],last=d.reduce(function(a,b){return Math.max(a,b.ultimoUso||0)},0),on=d.some(function(v){return v.enLinea&&Date.now()-v.ultimoUso<7*60000});
   var desp=d.filter(function(v){return v.desplazo})[0];
   return '<span class="fst'+(on?' on':'')+'"><i></i>'+(on?'En línea ahora':last?'Visto '+hace(last):'No ha entrado')+'</span>'+(desp?'<span class="why" style="color:#F5C542">Entró en otro celular ('+esc(desp.detalle||desp.tipo)+') y se cerró la sesión del anterior · '+horaDe(desp.inicio)+'</span>':'')}
-setInterval(function(){if(S.me&&S.me.role==="consulta")render()},60000);
 var AYUDA={
  list:["Pantalla principal",[
   ["Cuadrícula de caras","Cada foto es una persona. Arriba sale si está vetada o desvetada y abajo el nombre y desde cuándo. Toque una para abrir la ficha."],
@@ -288,9 +259,8 @@ var AYUDA={
   ["Botón de gente","Abre todas las cuentas: crear, editar, cargos, claves y sesiones abiertas.","s"],
   ["Historial","El reloj de arriba muestra los últimos cambios."],
   ["Tres puntos","Al lado de su nombre: cambiar usuario, cambiar contraseña y salir.","o"],
-  ["Tres puntos","Al lado de su nombre: horarios de los filtros, nombres de los locales, cambiar usuario, cambiar contraseña y salir.","s"],
+  ["Tres puntos","Al lado de su nombre: nombres de los locales, cambiar usuario, cambiar contraseña y salir.","s"],
   ["Tres puntos","Al lado de su nombre: salir de la cuenta.","c"],
-  ["Horario","Fuera del horario de su local la app no muestra nada. Si necesita entrar, pídale permiso a su coordinador.","c"],
   ["Avisos","Le llega una notificación al celular cuando vetan a alguien.","","n"],
   ["Avisos","La página avisa cuando vetan a alguien solo si está abierta y el navegador lo permite.","","w"],
   ["Pantallazos","En la app no se pueden tomar pantallazos.","c","n"],
@@ -326,14 +296,8 @@ var AYUDA={
   ["Estado","El puntico verde dice si el filtro tiene la app abierta ahora o cuándo entró por última vez."],
   ["Ojito","Muestra u oculta la clave."],
   ["Clave","Genera una clave nueva y saca al que estaba. Úsela cuando cambia el filtro de un local."],
-  ["Apagar hoy","Deja al filtro por fuera hasta las 10 de la mañana del otro día."],
-  ["Permiso","Deja entrar al filtro unas horas aunque el local esté fuera de horario."],
+  ["Apagar y prender","Apagar deja al filtro por fuera y lo saca si estaba adentro. Prender lo deja entrar otra vez."],
   ["Otro celular","Cada filtro solo puede estar en un celular. Si entra en otro, se cierra el anterior y sale el aviso aquí."]]],
- horarios:["Horarios de los filtros",[
-  ["Local","Escoja arriba el local."],
-  ["Días","Prenda los días que abre y ponga la hora de abrir y de cerrar. Si cierra después de medianoche, ponga la hora del día siguiente."],
-  ["Copiar","Pasa este horario a todos los locales."],
-  ["Quitar horario","Ese local queda sin horario y sus filtros entran a cualquier hora."]]],
  user:["Cambiar usuario",[["Nuevo usuario","Escriba el usuario con el que va a entrar. La contraseña sigue igual."]]],
  pwd:["Cambiar contraseña",[["Contraseña","Ponga la actual y la nueva dos veces. Se cierra la sesión en sus otros celulares."]]],
  locales:["Locales",[["Nombres","Cambie nombres, el orden con las flechas, agregue o quite locales."]]]};
@@ -350,13 +314,9 @@ function vFiltros(){var l=S.filtros;
   var g=[{k:"todos",t:"Todos los locales"}].concat(LOCALES).concat([{k:"",t:"Sin local"}]);
   g.forEach(function(o){var c=l.filter(function(x){return (x.lugar||"")===o.k});if(!c.length)return;
     h+='<div class="month" style="margin:4px 0 0"><span class="row" style="gap:8px">'+(o.k?lgo(o.k,o.t,"xs"):'')+esc(o.t)+'</span><span class="mc">'+c.length+'</span></div>'+
-     c.map(function(x){var sh=S.showKey&&S.showKey[x.uid];return '<div class="fcard"><div class="hrow" style="cursor:default;border:0;padding:0;background:none">'+polo(x,"md")+'<span class="info"><span style="font-size:15px;font-weight:700">'+esc(x.name)+(x.off?' <span class="tag r">Desactivada</span>':'')+'</span><span class="why">Usuario: <b style="color:var(--fg)">'+esc(x.user)+'</b></span><span class="why">Clave: <b style="color:var(--fg)">'+(x.clave?(sh?esc(x.clave):"••••••"):"No guardada")+'</b></span>'+estadoFiltro(x)+'</span>'+'<span class="fbt">'+(x.clave?'<button class="iconbtn" data-showkey="'+x.uid+'" aria-label="'+(sh?"Ocultar":"Ver")+' clave" style="background:var(--chip);color:var(--fg)">'+IC.eye+'</button>':'')+'</span></div>'+
-       (x.bloqueoHasta>Date.now()?'<div class="fban off">'+IC.lock+'<span>Apagada hasta mañana a las '+horaDe(x.bloqueoHasta)+'</span><button data-fon="'+x.uid+'">Encender</button></div>':'')+
-       (x.permisoHasta>Date.now()?'<div class="fban ok">'+IC.clock+'<span>Con permiso hasta las '+horaDe(x.permisoHasta)+'</span><button data-fperm="'+x.uid+':0">Quitar</button></div>':'')+
-       (S.permFor===x.uid?'<div class="fperm"><span class="tsub">Puede entrar fuera de horario durante:</span>'+[1,2,3,6].map(function(h){return '<button class="chipb" data-fperm="'+x.uid+':'+h+'">'+h+(h===1?" hora":" horas")+'</button>'}).join("")+'</div>':'')+
+     c.map(function(x){var sh=S.showKey&&S.showKey[x.uid];return '<div class="fcard"><div class="hrow" style="cursor:default;border:0;padding:0;background:none">'+polo(x,"md")+'<span class="info"><span style="font-size:15px;font-weight:700">'+esc(x.name)+(x.off?' <span class="tag r">Apagada</span>':'')+'</span><span class="why">Usuario: <b style="color:var(--fg)">'+esc(x.user)+'</b></span><span class="why">Clave: <b style="color:var(--fg)">'+(x.clave?(sh?esc(x.clave):"••••••"):"No guardada")+'</b></span>'+estadoFiltro(x)+'</span>'+'<span class="fbt">'+(x.clave?'<button class="iconbtn" data-showkey="'+x.uid+'" aria-label="'+(sh?"Ocultar":"Ver")+' clave" style="background:var(--chip);color:var(--fg)">'+IC.eye+'</button>':'')+'</span></div>'+
        '<div class="facts"><button class="btn nkey'+(S.confKey===x.uid?' warn':'')+'" data-newkey="'+x.uid+'">'+IC.refresh+(S.confKey===x.uid?'Confirmar':'Clave')+'</button>'+
-       (x.bloqueoHasta>Date.now()?'':'<button class="btn nkey'+(S.confOff===x.uid?' warn':'')+'" data-foff="'+x.uid+'">'+IC.lock+(S.confOff===x.uid?'Confirmar':'Apagar hoy')+'</button>')+
-       '<button class="btn nkey" data-fpermo="'+x.uid+'">'+IC.clock+'Permiso</button></div>'+
+       (x.off?'<button class="btn nkey on" data-fon="'+x.uid+'">'+IC.check+'Prender</button>':'<button class="btn nkey'+(S.confOff===x.uid?' warn':'')+'" data-foff="'+x.uid+'">'+IC.lock+(S.confOff===x.uid?'Confirmar':'Apagar')+'</button>')+'</div>'+
        (S.newKey&&S.newKey.uid===x.uid?'<div class="card ok" style="gap:4px"><span class="tsub" style="color:inherit">Clave nueva de '+esc(x.user)+'</span><span class="big">'+esc(S.newKey.pass)+'</span><span class="tsub" style="color:inherit">La sesión que estaba abierta se cerró. Entréguele esta clave solo a quien sigue en el filtro.</span></div>':'')+'</div>'}).join("")});
   return h+(l.length?'':'<div class="empty">No hay cuentas de filtro.</div>')+'</div>'}
 function vUser(){return header("Cambiar usuario","list","Cancelar")+'<form class="body" id="userf" novalidate>'+
@@ -498,8 +458,7 @@ function vHist(){
 
 function render(){
   var app=document.getElementById("app"), V=S.view;
-  if(V!=="start"&&V!=="login"&&bloqueado()){app.innerHTML=vCerrado();return}
-  app.innerHTML = V==="start"?vStart():V==="login"?vLogin():V==="list"?vList():V==="detail"?vDetail():V==="form"?vForm():V==="edit"?vEdit():V==="accounts"?vAccounts():V==="accform"?vAccForm():V==="pwd"?vPwd():V==="locales"?vLocales():V==="horarios"?vHorarios():V==="filtros"?vFiltros():V==="user"?vUser():vHist();
+  app.innerHTML = V==="start"?vStart():V==="login"?vLogin():V==="list"?vList():V==="detail"?vDetail():V==="form"?vForm():V==="edit"?vEdit():V==="accounts"?vAccounts():V==="accform"?vAccForm():V==="pwd"?vPwd():V==="locales"?vLocales():V==="filtros"?vFiltros():V==="user"?vUser():vHist();
   var zp=V==="detail"&&S.zoom?find(S.id):null;
   if(V==="detail"&&!find(S.id)){S.view="list";return render()}
   var lsel=document.querySelector('.vloc[aria-pressed="true"]');if(lsel){var lc=lsel.parentNode;lc.scrollLeft=lsel.offsetLeft-lc.offsetLeft-lc.clientWidth/2+lsel.offsetWidth/2}
@@ -557,22 +516,12 @@ document.addEventListener("click",function(e){
   if(d.closemenu){S.menu=false;render();return}
   if(d.logout){S.menu=false;Backend.logout();return}
   if(d.pwd){S.menu=false;go("pwd");return}
-  if(d.gohor){S.menu=false;S.err="";S.horEdit=JSON.parse(JSON.stringify(S.hor||{}));S.horLoc=LOCALES[0]&&LOCALES[0].k;go("horarios");return}
-  if(d.horloc){syncHor();S.horLoc=d.horloc;render();return}
-  if(d.horon){var L0={};for(var dd=0;dd<7;dd++)L0[dd]={on:dd===0||dd>=4,a:"20:00",b:"03:00"};S.horEdit[S.horLoc]=L0;render();return}
-  if(d.horoff){delete S.horEdit[S.horLoc];render();return}
-  if(d.hday){syncHor();var t0=S.horEdit[S.horLoc][d.hday]||{a:"20:00",b:"03:00"};t0.on=!t0.on;S.horEdit[S.horLoc][d.hday]=t0;render();return}
-  if(d.horcopy){syncHor();var src=S.horEdit[S.horLoc];LOCALES.forEach(function(o){S.horEdit[o.k]=JSON.parse(JSON.stringify(src))});notify("Horario copiado a todos los locales");render();return}
-  if(d.horsave){syncHor();save("Guardando horarios…",Backend.saveHorarios(S.horEdit),function(){notify("Horarios guardados");go("list")});return}
-  if(d.gofil){S.menu=false;S.filtros=null;S.showKey={};S.newKey=null;S.confKey=null;S.confOff=null;S.permFor=null;go("filtros");Backend.listFiltros().then(function(l){S.filtros=l;render()},function(){S.filtros="error";render()});return}
+  if(d.gofil){S.menu=false;S.filtros=null;S.showKey={};S.newKey=null;S.confKey=null;S.confOff=null;go("filtros");Backend.listFiltros().then(function(l){S.filtros=l;render()},function(){S.filtros="error";render()});return}
   if(d.newkey){if(S.confKey!==d.newkey){S.confKey=d.newkey;render();return}S.confKey=null;var fx=(S.filtros||[]).filter(function(x){return x.uid===d.newkey})[0];if(!fx)return;var nk=pin6();
     save("Cambiando la clave…",Backend.resetPassword(fx.uid,nk),function(nuid){S.newKey={uid:nuid,pass:nk};fx.uid=nuid;fx.clave=nk;render()});return}
-  if(d.foff){if(S.confOff!==d.foff){S.confOff=d.foff;render();return}S.confOff=null;var fo=(S.filtros||[]).filter(function(x){return x.uid===d.foff})[0],t1=finNoche();
-    save("Apagando la cuenta…",Backend.setFiltro(fo.uid,{bloqueoHasta:t1,permisoHasta:0}),function(){fo.bloqueoHasta=t1;fo.permisoHasta=0;Backend.closeAllDevices&&Backend.closeAllDevices(fo.uid).catch(function(){});notify(fo.name+" queda apagado hasta mañana");render()});return}
-  if(d.fon){var fn=(S.filtros||[]).filter(function(x){return x.uid===d.fon})[0];save("Encendiendo…",Backend.setFiltro(fn.uid,{bloqueoHasta:0}),function(){fn.bloqueoHasta=0;render()});return}
-  if(d.fpermo){S.permFor=S.permFor===d.fpermo?null:d.fpermo;render();return}
-  if(d.fperm){var pp=d.fperm.split(":"),fp=(S.filtros||[]).filter(function(x){return x.uid===pp[0]})[0],h1=+pp[1],t2=h1?Date.now()+h1*3600e3:0;
-    save(h1?"Dando permiso…":"Quitando permiso…",Backend.setFiltro(fp.uid,h1?{permisoHasta:t2,bloqueoHasta:0}:{permisoHasta:0}),function(){fp.permisoHasta=t2;if(h1)fp.bloqueoHasta=0;S.permFor=null;notify(h1?fp.name+" puede entrar hasta las "+horaDe(t2):"Permiso quitado");render()});return}
+  if(d.foff){if(S.confOff!==d.foff){S.confOff=d.foff;render();return}S.confOff=null;var fo=(S.filtros||[]).filter(function(x){return x.uid===d.foff})[0];
+    save("Apagando la cuenta…",Backend.setFiltro(fo.uid,{activo:false}),function(){fo.off=true;Backend.closeAllDevices(fo.uid).catch(function(){});notify(fo.name+" quedó apagado");render()});return}
+  if(d.fon){var fn=(S.filtros||[]).filter(function(x){return x.uid===d.fon})[0];save("Prendiendo la cuenta…",Backend.setFiltro(fn.uid,{activo:true}),function(){fn.off=false;notify(fn.name+" quedó prendido");render()});return}
   if(d.showkey){S.showKey[d.showkey]=!S.showKey[d.showkey];render();return}
   if(d.gouser){S.menu=false;S.err="";go("user");return}
   if(d.golocales){S.menu=false;S.locEdit=LOCALES.map(function(o){return {k:o.k,t:o.t}});S.locDel=null;go("locales");return}
@@ -786,7 +735,7 @@ function vDevices(uid){
 /* Menú "Mi cuenta" */
 function vMenu(){return '<div class="overlay"><div class="sheet" role="dialog" aria-label="Mi cuenta">'+
   '<div class="row between"><span class="row" style="gap:12px">'+polo(S.me,"md")+'<span style="display:flex;flex-direction:column;gap:2px"><b style="font-size:16px">'+esc(S.me?S.me.name:"")+'</b><span class="tsub">'+esc(S.me?(cargoTxt(S.me)?cargoTxt(S.me)+" · ":"")+"Usuario: "+S.me.user:"")+'</span></span></span><button class="iconbtn" data-closemenu="1" aria-label="Cerrar" style="background:var(--chip);color:var(--fg)">'+IC.close+'</button></div>'+
-  (S.me&&S.me.role==="supremo"?'<button class="menuitem" data-gohor="1">'+IC.clock+'Horarios de los filtros</button><button class="menuitem" data-golocales="1">'+IC.pin+'Locales</button>':'')+
+  (S.me&&S.me.role==="supremo"?'<button class="menuitem" data-golocales="1">'+IC.pin+'Locales</button>':'')+
   
   (S.me&&S.me.role!=="consulta"&&S.me.user!=="soporte"?'<button class="menuitem" data-gouser="1">'+IC.pencil+'Cambiar usuario</button>':'')+
   (S.me&&S.me.user!=="soporte"?'<button class="menuitem" data-pwd="1">'+IC.lock+'Cambiar contraseña</button>':'')+
@@ -852,7 +801,7 @@ function prepareShare(){var p=find(S.id);if(!p)return;S.shareImg="";
   ensurePhotos(p,function(){fichaImage(p).then(function(url){S.shareImg=url;render()},function(){S.share=false;render();notify("No se pudo preparar la imagen.")})})}
 
 /* Sesión y datos en vivo */
-var stopPeople=null,firstSnap=true,stopLocales=null,stopHor=null;
+var stopPeople=null,firstSnap=true,stopLocales=null;
 function onPeople(list,changes,fromCache){
   var prev={};S.people.forEach(function(p){prev[p.id]=p});
   S.people=list.map(function(p){p.color=colorFor(p.id);applyCache(p);return p});
@@ -870,7 +819,6 @@ Backend.onSession(function(me,reason){
   S.booting=false;
   if(stopPeople){stopPeople();stopPeople=null}
   if(stopLocales&&!me){stopLocales();stopLocales=null}
-  if(stopHor&&!me){stopHor();stopHor=null}
   if(!me){
     S.me=null;S.role=null;S.people=[];S.ready=false;S.photoCache={};S.accounts=[];Backend.protectScreen(false);
     var show=function(need){S.setup=need;go("start");S.err=reason||"";render()};Backend.needsSetup().then(show,function(){show(false)});
@@ -881,7 +829,6 @@ Backend.onSession(function(me,reason){
   if(first){S.tab="vetados";S.q="";firstSnap=true;S.openedAt=Date.now();S.ready=false;go("list");Backend.askNotifications()}else render();
   stopPeople=Backend.watchPeople(onPeople,function(err){S.err=Backend.message(err);render()});
   if(!stopLocales)stopLocales=Backend.watchLocales(function(list){setLocales(list);render()});
-  if(!stopHor&&Backend.watchHorarios)stopHor=Backend.watchHorarios(function(h){S.hor=h||{};render()});
 });
 window.addEventListener("online",function(){S.offline=false;render()});
 window.addEventListener("offline",function(){S.offline=true;render()});
@@ -902,7 +849,7 @@ function appBack(){
   if(V==="edit"){S.edit=null;go("detail");return}
   if(V==="form"){var fd=S.form&&S.form.fromDetail;S.form=null;go(fd?"detail":"list");return}
   if(V==="accform"){S.acc=null;go("accounts");return}
-  if(V==="detail"||V==="historial"||V==="accounts"||V==="pwd"||V==="locales"||V==="horarios"||V==="filtros"||V==="user"){go("list");return}
+  if(V==="detail"||V==="historial"||V==="accounts"||V==="pwd"||V==="locales"||V==="filtros"||V==="user"){go("list");return}
   render();
 }
 window.addEventListener("popstate",function(){

@@ -39,7 +39,6 @@
     B.needsSetup = function(){ return Promise.resolve(false); };
     B.watchPeople = function(){ return function(){}; };
     B.watchLocales = function(cb){ cb(null); return function(){}; };
-    B.watchHorarios = function(cb){ cb(null); return function(){}; };
     B.message = function(){ return "No hay conexión a internet."; };
     B.protectScreen = function(){}; B.localNotify = function(){}; B.askNotifications = function(){};
     window.Backend = B; return;
@@ -107,8 +106,7 @@
     db.doc("cuentas/" + u.uid).get({ source: "server" }).then(function(d){
       if (!d.exists) B.logout("Esta cuenta no tiene acceso. Hable con Soporte.", true);
       else if (d.data().reemplazada) B.logout("Le cambiaron la clave. Entre con la clave nueva.", true);
-      else if (!d.data().activo) B.logout("Esta cuenta está desactivada. Hable con Soporte.", true);
-      else if (d.data().bloqueoHasta > Date.now()) B.logout("Su cuenta está apagada por hoy. Hable con su coordinador.", true);
+      else if (!d.data().activo) B.logout("Esta cuenta está apagada. Hable con su coordinador.", true);
     }, function(){});
   }
   document.addEventListener("visibilitychange", function(){ if (!document.hidden) revisar(); });
@@ -125,10 +123,9 @@
         var a = d.data();
         meUser = a.usuario || "";
         if (a.reemplazada) { B.logout("Le cambiaron la clave. Entre con la clave nueva.", true); return; }
-        if (!a.activo) { B.logout("Esta cuenta está desactivada. Hable con Soporte.", true); return; }
-        if (a.bloqueoHasta && a.bloqueoHasta > Date.now()) { B.logout("Su cuenta está apagada por hoy. Hable con su coordinador.", true); return; }
+        if (!a.activo) { B.logout("Esta cuenta está apagada. Hable con su coordinador.", true); return; }
         if (!started) { started = true; if (meUser !== SUPREMO) startDevice(user.uid, a.rol === "consulta"); }
-        cb({ uid: user.uid, user: a.usuario, name: a.nombre, role: a.rol, cargo: a.cargo || "", lugar: a.lugar || "", permisoHasta: a.permisoHasta || 0 });
+        cb({ uid: user.uid, user: a.usuario, name: a.nombre, role: a.rol, cargo: a.cargo || "", lugar: a.lugar || "" });
       }, function(){ B.logout("No se pudo verificar la cuenta. Vuelva a entrar.", true); });
     });
   };
@@ -278,13 +275,11 @@
   /* ---------- Locales (los edita Soporte) ---------- */
   B.watchLocales = function(cb){ return db.doc("sistema/locales").onSnapshot(function(d){ cb(d.exists && d.data().lista ? d.data().lista : null); }, function(){ cb(null); }); };
   B.saveLocales = function(lista){ return db.doc("sistema/locales").set({ lista: lista, actualizado: ts() }); };
-  B.watchHorarios = function(cb){ return db.doc("sistema/horarios").onSnapshot(function(d){ cb(d.exists ? d.data().locales || {} : {}); }, function(){ cb({}); }); };
-  B.saveHorarios = function(h){ return db.doc("sistema/horarios").set({ locales: h, actualizado: ts() }); };
 
   /* ---------- Cuentas de filtro (para el coordinador) ---------- */
   B.listFiltros = function(){
     return db.collection("cuentas").where("rol", "==", "consulta").get().then(function(s){
-      var l = s.docs.filter(function(d){ return !d.data().reemplazada; }).map(function(d){ var a = d.data(); return { uid: d.id, user: a.usuario, name: a.nombre, role: a.rol, off: !a.activo, cargo: a.cargo || "", lugar: a.lugar || "", bloqueoHasta: a.bloqueoHasta || 0, permisoHasta: a.permisoHasta || 0 }; });
+      var l = s.docs.filter(function(d){ return !d.data().reemplazada; }).map(function(d){ var a = d.data(); return { uid: d.id, user: a.usuario, name: a.nombre, role: a.rol, off: !a.activo, cargo: a.cargo || "", lugar: a.lugar || "" }; });
       return Promise.all(l.map(function(c){
         return Promise.all([
           db.doc("claves/" + c.uid).get().then(function(d){ c.clave = d.exists ? d.data().clave : ""; }, function(){}),
