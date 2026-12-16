@@ -118,7 +118,7 @@ function vStart(){
   if(S.booting||(S.busy&&S.view==="start"))return bootScreen(S.busy||"Cargando…");
   var setup=S.setup;
   return '<form class="start dark" id="'+(setup?"setupf":"loginf")+'" novalidate>'+
-   '<div class="shero"><img alt="Squadra Servicios Logísticos" src="'+LOGO+'"></div>'+
+   '<button type="button" class="iconbtn help shelp" data-help="1" aria-label="Ayuda">?</button><div class="shero"><img alt="Squadra Servicios Logísticos" src="'+LOGO+'"></div>'+
    (setup?'<div style="background:#0B3966;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.45;color:#D5DEEA"><b style="color:#fff">Configuración inicial.</b> Cree la primera cuenta de <b style="color:#fff">Soporte</b>.</div><label class="field" for="sname">Nombre<input id="sname" type="text" autocomplete="off"></label>':'')+
    '<label class="field" for="lu">Usuario<input id="lu" type="text" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label class="field" for="pw">Contraseña<input id="pw" type="password" autocomplete="'+(setup?"new-password":"current-password")+'" placeholder="'+(setup?"Mínimo 6 caracteres":"••••••")+'"></label>'+
    (setup?'<label class="field" for="pw2">Repita la contraseña<input id="pw2" type="password" autocomplete="new-password"></label>':'')+
@@ -257,14 +257,12 @@ var AYUDA={
   ["Seleccionar","Marque varias caras y desvételas todas de una en todos los locales.","s"],
   ["Botón de gente","Abre las cuentas de los filtros con sus claves.","o"],
   ["Botón de gente","Abre todas las cuentas: crear, editar, cargos, claves y sesiones abiertas.","s"],
-  ["Historial","El reloj de arriba muestra los últimos cambios."],
+  ["Historial","El reloj de arriba muestra todos los vetos, del más nuevo al más viejo."],
   ["Tres puntos","Al lado de su nombre: cambiar usuario, cambiar contraseña y salir.","o"],
   ["Tres puntos","Al lado de su nombre: nombres de los locales, cambiar usuario, cambiar contraseña y salir.","s"],
-  ["Tres puntos","Al lado de su nombre: salir de la cuenta.","c"],
+  ["Tres puntos","Al lado de su nombre: salir de la cuenta. La clave solo la cambia su coordinador.","c"],
   ["Avisos","Le llega una notificación al celular cuando vetan a alguien.","","n"],
   ["Avisos","La página avisa cuando vetan a alguien solo si está abierta y el navegador lo permite.","","w"],
-  ["Pantallazos","En la app no se pueden tomar pantallazos.","c","n"],
-  ["Pantallazos","Usted sí puede tomar pantallazos en la app.","as","n"],
   ["Instalar","En Android puede descargar la app desde la pantalla de entrada. En iPhone, en Safari toque Compartir y luego Agregar a inicio.","","w"],
   ["Actualizaciones","La app se actualiza sola: si sale algo nuevo, ciérrela y ábrala otra vez.","","n"],
   ["Actualizaciones","Si algo se ve viejo, recargue la página.","","w"]]],
@@ -291,7 +289,8 @@ var AYUDA={
   ["Lista","Todas las cuentas con su cargo, local y celulares conectados. Toque una para editarla."],
   ["Crear cuenta","Nombre, usuario, clave, cargo y local."],
   ["Clave nueva","Dentro de la cuenta: genera otra clave y saca a quien tenía la sesión abierta."],
-  ["Cerrar sesiones","Cierra la cuenta en los celulares donde está abierta."]]],
+  ["Celulares","Dentro de la cuenta se ven los celulares donde está abierta y se pueden cerrar uno por uno o todos."],
+  ["Desactivar","Apaga la cuenta: no puede entrar hasta que la vuelva a activar."]]],
  filtros:["Cuentas de filtro",[
   ["Estado","El puntico verde dice si el filtro tiene la app abierta ahora o cuándo entró por última vez."],
   ["Ojito","Muestra u oculta la clave."],
@@ -301,7 +300,9 @@ var AYUDA={
  user:["Cambiar usuario",[["Nuevo usuario","Escriba el usuario con el que va a entrar. La contraseña sigue igual."]]],
  pwd:["Cambiar contraseña",[["Contraseña","Ponga la actual y la nueva dos veces. Se cierra la sesión en sus otros celulares."]]],
  locales:["Locales",[["Nombres","Cambie nombres, el orden con las flechas, agregue o quite locales."]]]};
-AYUDA.edit=AYUDA.form;AYUDA.accform=AYUDA.accounts;
+ AYUDA.historial=["Historial de vetos",[["Lista","Todos los vetos, del más nuevo al más viejo, con fechas y locales. Toque uno para abrir la ficha."]]];
+AYUDA.start=["Entrar",[["Usuario y contraseña","Escriba los que le entregaron. Si son de filtro, se los da su coordinador."],["Olvidó la clave","Pídale una nueva a su coordinador o a Soporte. Desde aquí no se puede recuperar."],["Descargar la app","En Android toque Descargar la app para Android, abajo del botón Entrar. En iPhone, en Safari toque Compartir y luego Agregar a inicio.","","w"]]];
+AYUDA.login=AYUDA.start;AYUDA.edit=AYUDA.form;AYUDA.accform=AYUDA.accounts;
 function vHelp(){var r=S.me?(S.me.role==="supremo"?"s":S.me.role==="admin"?"a":"c"):"c",A=AYUDA[S.view]||AYUDA.list;
   var pl=Backend.isNative&&Backend.isNative()?"n":"w";
   var it=A[1].filter(function(x){return (!x[2]||x[2].indexOf(r)>=0||(r==="s"&&x[2].indexOf("a")>=0)||(r==="a"&&x[2].indexOf("o")>=0))&&(!x[3]||x[3]===pl)});
@@ -515,7 +516,7 @@ document.addEventListener("click",function(e){
   if(d.help){S.help=d.help==="1";render();return}
   if(d.closemenu){S.menu=false;render();return}
   if(d.logout){S.menu=false;Backend.logout();return}
-  if(d.pwd){S.menu=false;go("pwd");return}
+  if(d.pwd){S.menu=false;if(S.me&&S.me.role==="consulta")return render();go("pwd");return}
   if(d.gofil){S.menu=false;S.filtros=null;S.showKey={};S.newKey=null;S.confKey=null;S.confOff=null;go("filtros");Backend.listFiltros().then(function(l){S.filtros=l;render()},function(){S.filtros="error";render()});return}
   if(d.newkey){if(S.confKey!==d.newkey){S.confKey=d.newkey;render();return}S.confKey=null;var fx=(S.filtros||[]).filter(function(x){return x.uid===d.newkey})[0];if(!fx)return;var nk=pin6();
     save("Cambiando la clave…",Backend.resetPassword(fx.uid,nk),function(nuid){S.newKey={uid:nuid,pass:nk};fx.uid=nuid;fx.clave=nk;render()});return}
@@ -738,7 +739,7 @@ function vMenu(){return '<div class="overlay"><div class="sheet" role="dialog" a
   (S.me&&S.me.role==="supremo"?'<button class="menuitem" data-golocales="1">'+IC.pin+'Locales</button>':'')+
   
   (S.me&&S.me.role!=="consulta"&&S.me.user!=="soporte"?'<button class="menuitem" data-gouser="1">'+IC.pencil+'Cambiar usuario</button>':'')+
-  (S.me&&S.me.user!=="soporte"?'<button class="menuitem" data-pwd="1">'+IC.lock+'Cambiar contraseña</button>':'')+
+  (S.me&&S.me.user!=="soporte"&&S.me.role!=="consulta"?'<button class="menuitem" data-pwd="1">'+IC.lock+'Cambiar contraseña</button>':'')+
   '<button class="menuitem" data-logout="1" style="color:var(--redtext)">'+IC.exit+'Salir</button></div></div>'}
 function vPwd(){return header("Cambiar contraseña","list","Cancelar")+'<form class="body" id="pwdf" novalidate>'+
   '<label class="field" for="pold">Contraseña actual<input id="pold" type="password" autocomplete="current-password"></label>'+
