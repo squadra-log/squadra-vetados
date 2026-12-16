@@ -93,6 +93,18 @@
   document.addEventListener("visibilitychange", function(){ presence(!document.hidden); });
   window.addEventListener("pagehide", function(){ presence(false); });
   function stopDevice(){ if (stopDev) { stopDev(); stopDev = null; } clearInterval(beat); beat = null; curRef = null; }
+  // Cada vez que se abre o vuelve a la app se revisa en el servidor si la cuenta sigue vigente
+  function revisar(){
+    var u = auth.currentUser; if (!u) return;
+    db.doc("cuentas/" + u.uid).get({ source: "server" }).then(function(d){
+      if (!d.exists) B.logout("Esta cuenta no tiene acceso. Hable con Soporte.", true);
+      else if (d.data().reemplazada) B.logout("Le cambiaron la clave. Entre con la clave nueva.", true);
+      else if (!d.data().activo) B.logout("Esta cuenta está desactivada. Hable con Soporte.", true);
+    }, function(){});
+  }
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) revisar(); });
+  window.addEventListener("focus", revisar);
+  setInterval(revisar, 60000);
   B.onSession = function(cb){
     auth.onAuthStateChanged(function(user){
       if (stopMe) { stopMe(); stopMe = null; }
@@ -103,7 +115,7 @@
         if (!d.exists) { B.logout("Esta cuenta no tiene acceso. Hable con Soporte.", true); return; }
         var a = d.data();
         meUser = a.usuario || "";
-        if (a.reemplazada) { B.logout("Soporte le cambió la clave. Entre con la clave nueva.", true); return; }
+        if (a.reemplazada) { B.logout("Le cambiaron la clave. Entre con la clave nueva.", true); return; }
         if (!a.activo) { B.logout("Esta cuenta está desactivada. Hable con Soporte.", true); return; }
         if (!started) { started = true; if (meUser !== SUPREMO) startDevice(user.uid); }
         cb({ uid: user.uid, user: a.usuario, name: a.nombre, role: a.rol, cargo: a.cargo || "", lugar: a.lugar || "" });
@@ -330,7 +342,7 @@
       return db.collection("cuentas/" + uid + "/dispositivos").get().then(function(s){
         var b = db.batch();
         b.set(db.doc("cuentas/" + n.uid), { usuario: old.usuario, nombre: old.nombre, rol: old.rol, cargo: old.cargo || "", lugar: old.lugar || "", activo: true, creado: ts() });
-        b.set(db.doc("usuarios/" + old.usuario), { email: n.mail });
+        b.set(db.doc("usuarios/" + old.usuario), { email: n.mail, uid: n.uid });
         b.set(db.doc("cuentas/" + uid), { usuario: old.usuario, nombre: old.nombre, rol: old.rol, activo: false, reemplazada: true });
         s.docs.forEach(function(x){ b.delete(x.ref); });
         var b2 = db.batch(); b2.set(db.doc("claves/" + n.uid), { clave: pass }); b2.delete(db.doc("claves/" + uid));

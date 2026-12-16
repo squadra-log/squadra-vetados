@@ -13,6 +13,7 @@ service cloud.firestore {
     function coord() { return activo() && yo().rol == 'admin'; }
     function miCorreo() { return request.auth.token.email; }
     function listoPath() { return /databases/$(database)/documents/sistema/listo; }
+    function esFiltro(uid) { return get(/databases/$(database)/documents/cuentas/$(uid)).data.rol == 'consulta'; }
 
     // Marca de que ya se creó la primera cuenta de Soporte
     match /sistema/listo {
@@ -45,7 +46,10 @@ service cloud.firestore {
             && getAfter(cuentaPath()).data.usuario == u);
       // El usuario "soporte" nadie lo puede cambiar ni borrar
       allow update: if (soporte() && u != 'soporte')
-        || (signedIn() && !exists(listoPath()) && existsAfter(listoPath()));
+        || (signedIn() && !exists(listoPath()) && existsAfter(listoPath()))
+        || (coord() && u != 'soporte' && request.resource.data.keys().hasOnly(['email', 'uid'])
+            && getAfter(/databases/$(database)/documents/cuentas/$(request.resource.data.uid)).data.usuario == u
+            && getAfter(/databases/$(database)/documents/cuentas/$(request.resource.data.uid)).data.rol == 'consulta');
       allow delete: if (soporte() && u != 'soporte')
         || (signedIn() && !exists(listoPath()) && existsAfter(listoPath()))
         || (admin() && u != 'soporte' && resource.data.email == miCorreo()
@@ -58,6 +62,8 @@ service cloud.firestore {
         || (coord() && resource.data.rol == 'consulta'));
       // Soporte crea cuentas; o la primera cuenta de Soporte durante la configuración inicial
       allow create: if (soporte() && request.resource.data.usuario != 'soporte')
+        || (coord() && request.resource.data.rol == 'consulta' && request.resource.data.usuario != 'soporte'
+            && exists(/databases/$(database)/documents/usuarios/$(request.resource.data.usuario)))
         || (signedIn() && request.auth.uid == uid
             && !exists(listoPath()) && existsAfter(listoPath())
             && request.resource.data.rol == 'supremo' && request.resource.data.activo == true);
@@ -67,15 +73,18 @@ service cloud.firestore {
         || (admin() && request.auth.uid == uid && resource.data.usuario != 'soporte'
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usuario'])
           && request.resource.data.usuario != 'soporte'
-          && getAfter(/databases/$(database)/documents/usuarios/$(request.resource.data.usuario)).data.email == miCorreo());
+          && getAfter(/databases/$(database)/documents/usuarios/$(request.resource.data.usuario)).data.email == miCorreo())
+        || (coord() && resource.data.rol == 'consulta' && request.resource.data.rol == 'consulta'
+          && request.resource.data.usuario == resource.data.usuario
+          && request.resource.data.reemplazada == true && request.resource.data.activo == false);
       allow delete: if soporte() && resource.data.usuario != 'soporte';
     }
 
     // Dispositivos donde cada cuenta tiene la sesión iniciada
     match /cuentas/{uid}/dispositivos/{did} {
-      allow read: if signedIn() && (request.auth.uid == uid || soporte());
+      allow read: if signedIn() && (request.auth.uid == uid || soporte() || (coord() && esFiltro(uid)));
       allow create, update: if signedIn() && request.auth.uid == uid && activo() && yo().usuario != 'soporte';
-      allow delete: if signedIn() && (request.auth.uid == uid || soporte());
+      allow delete: if signedIn() && (request.auth.uid == uid || soporte() || (coord() && esFiltro(uid)));
     }
     match /{path=**}/dispositivos/{did} {
       allow read: if soporte();
@@ -92,10 +101,10 @@ service cloud.firestore {
 
     // Claves que entrega Soporte: Soporte las ve todas; el coordinador solo las de los filtros
     match /claves/{uid} {
-      allow read: if soporte()
-        || (coord() && get(/databases/$(database)/documents/cuentas/$(uid)).data.rol == 'consulta');
-      // Cada coordinador o jefe actualiza la suya al cambiar la contraseña
+      allow read: if soporte() || (coord() && esFiltro(uid));
+      // El coordinador cambia las de los filtros; cada coordinador o jefe actualiza la suya
       allow write: if soporte()
+        || (coord() && esFiltro(uid))
         || (admin() && request.auth.uid == uid && yo().usuario != 'soporte'
           && request.resource.data.keys().hasOnly(['clave']));
     }

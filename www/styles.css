@@ -483,3 +483,7 @@ button:active,.vloc:active,.lgb:active,.chipb:active,.hrow:active{transform:scal
 .hday{flex-wrap:wrap}
 .htm{flex-basis:100%;display:flex;gap:8px;align-items:center;padding:2px 0 2px 52px}
 .hin{height:40px}
+.fcard{display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.fbt{display:flex;gap:6px}
+.nkey{height:40px;font-size:13px;background:transparent;border:1.5px solid var(--line);color:var(--fg)}
+.nkey.warn{background:var(--red);border-color:var(--red);color:#fff}
