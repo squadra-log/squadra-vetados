@@ -38,36 +38,37 @@ service cloud.firestore {
     match /usuarios/{u} {
       allow get: if true;
       allow list: if false;
+      // Soporte, la configuración inicial, o un coordinador o jefe cambiando su propio usuario
       allow create: if soporte()
         || (signedIn() && !exists(listoPath()) && existsAfter(listoPath()))
-        // Coordinador o jefe cambiando su propio usuario
         || (admin() && yo().usuario != 'soporte' && request.resource.data.email == miCorreo()
             && getAfter(cuentaPath()).data.usuario == u);
       // El usuario "soporte" nadie lo puede cambiar ni borrar
-      allow update, delete: if (soporte() && u != 'soporte')
+      allow update: if (soporte() && u != 'soporte')
         || (signedIn() && !exists(listoPath()) && existsAfter(listoPath()));
-      allow delete: if admin() && u != 'soporte' && resource.data.email == miCorreo()
-        && getAfter(cuentaPath()).data.usuario != u;
+      allow delete: if (soporte() && u != 'soporte')
+        || (signedIn() && !exists(listoPath()) && existsAfter(listoPath()))
+        || (admin() && u != 'soporte' && resource.data.email == miCorreo()
+            && getAfter(cuentaPath()).data.usuario != u);
     }
 
     match /cuentas/{uid} {
-      allow read: if signedIn() && (request.auth.uid == uid || soporte());
-      // El coordinador ve las cuentas de filtro
-      allow read: if coord() && resource.data.rol == 'consulta';
+      // Cada uno ve la suya, Soporte todas y el coordinador las de filtro
+      allow read: if signedIn() && (request.auth.uid == uid || soporte()
+        || (coord() && resource.data.rol == 'consulta'));
       // Soporte crea cuentas; o la primera cuenta de Soporte durante la configuración inicial
       allow create: if (soporte() && request.resource.data.usuario != 'soporte')
         || (signedIn() && request.auth.uid == uid
             && !exists(listoPath()) && existsAfter(listoPath())
             && request.resource.data.rol == 'supremo' && request.resource.data.activo == true);
-      // La cuenta "soporte" es intocable: nadie la edita, desactiva ni borra
-      allow update: if soporte() && resource.data.usuario != 'soporte'
-        && request.resource.data.usuario != 'soporte';
+      // La cuenta "soporte" es intocable; cada coordinador o jefe puede cambiar solo su propio usuario
+      allow update: if (soporte() && resource.data.usuario != 'soporte'
+          && request.resource.data.usuario != 'soporte')
+        || (admin() && request.auth.uid == uid && resource.data.usuario != 'soporte'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usuario'])
+          && request.resource.data.usuario != 'soporte'
+          && getAfter(/databases/$(database)/documents/usuarios/$(request.resource.data.usuario)).data.email == miCorreo());
       allow delete: if soporte() && resource.data.usuario != 'soporte';
-      // Coordinador o jefe cambia su propio usuario
-      allow update: if admin() && request.auth.uid == uid && resource.data.usuario != 'soporte'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usuario'])
-        && request.resource.data.usuario != 'soporte'
-        && getAfter(/databases/$(database)/documents/usuarios/$(request.resource.data.usuario)).data.email == miCorreo();
     }
 
     // Dispositivos donde cada cuenta tiene la sesión iniciada
@@ -91,11 +92,12 @@ service cloud.firestore {
 
     // Claves que entrega Soporte: Soporte las ve todas; el coordinador solo las de los filtros
     match /claves/{uid} {
-      allow read, write: if soporte();
-      allow read: if coord() && get(/databases/$(database)/documents/cuentas/$(uid)).data.rol == 'consulta';
+      allow read: if soporte()
+        || (coord() && get(/databases/$(database)/documents/cuentas/$(uid)).data.rol == 'consulta');
       // Cada coordinador o jefe actualiza la suya al cambiar la contraseña
-      allow write: if admin() && request.auth.uid == uid && yo().usuario != 'soporte'
-        && request.resource.data.keys().hasOnly(['clave']);
+      allow write: if soporte()
+        || (admin() && request.auth.uid == uid && yo().usuario != 'soporte'
+          && request.resource.data.keys().hasOnly(['clave']));
     }
 
     match /personas/{pid} {
