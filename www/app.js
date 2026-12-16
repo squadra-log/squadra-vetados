@@ -257,7 +257,7 @@ function bloqueado(){if(!S.me||S.me.role!=="consulta"||!S.hor)return false;if(S.
 function proxApertura(k){var H=S.hor&&S.hor[k];if(!H)return "";var n=bogota();
   for(var i=0;i<7;i++){var d=(n.d+i)%7,t=H[d];if(t&&t.on&&(i>0||hm(t.a)>n.m))return (i===0?"hoy":i===1?"mañana":"el "+DIAS[d].toLowerCase())+" a las "+hora12(t.a)}return ""}
 function vCerrado(){var k=S.me.lugar,lg=lugarNom(k),px=k&&k!=="todos"?proxApertura(k):"";
-  return '<div class="closed"><img alt="Squadra" src="'+LOGO+'"><h2>Fuera de horario</h2><p>'+(lg&&k!=="todos"?esc(lg)+' está cerrado ahora.':'Los locales están cerrados ahora.')+(px?'<br>La app se abre '+px:'')+'</p><button class="btn navy" data-logout="1">'+IC.exit+'Salir</button></div>'}
+  return '<div class="closed"><img alt="Squadra" src="'+LOGO+'"><h2>Fuera de horario</h2><p>'+(lg&&k!=="todos"?esc(lg)+' está cerrado ahora.':'Los locales están cerrados ahora.')+(px?'<br>La app se abre '+px:'')+'</p><button class="btn navy" data-logout="1">'+IC.exit+'Salir</button><button class="iconbtn help" data-help="1" aria-label="Ayuda" style="background:var(--chip);color:var(--fg)">?</button></div>'+(S.help?vHelp():'')}
 function vHorarios(){var H=S.horEdit||{},k=S.horLoc||(LOCALES[0]&&LOCALES[0].k),L=H[k];
   var h=header("Horarios de los filtros","list","Cancelar")+'<div class="body" style="gap:12px"><span class="tsub">Fuera de este horario las cuentas de filtro de cada local no pueden abrir la app ni la página. Coordinadores, jefe y Soporte no tienen horario.</span>'+
    '<div class="vlocs" style="padding:0;margin:0 -16px;padding:0 16px">'+LOCALES.map(function(o){return '<button type="button" class="vloc" data-horloc="'+o.k+'" aria-pressed="'+(o.k===k)+'">'+lgo(o.k,o.t,"vl")+'<span class="vt"><span class="vn">'+esc(o.t)+'</span><span class="vc">'+(H[o.k]?"Con horario":"Sin horario")+'</span></span></button>'}).join("")+'</div>';
@@ -284,10 +284,20 @@ var AYUDA={
   ["Buscar","Escriba un nombre para encontrar a alguien rápido."],
   ["Nuevo veto","El botón rojo de abajo crea una ficha nueva con foto, lugar, motivo y fechas.","a"],
   ["Seleccionar","Marque varias caras y desvételas todas de una en todos los locales.","s"],
-  ["Botón de gente","Abre las cuentas de los filtros con sus claves.","as"],
+  ["Botón de gente","Abre las cuentas de los filtros con sus claves.","o"],
+  ["Botón de gente","Abre todas las cuentas: crear, editar, cargos, claves y sesiones abiertas.","s"],
   ["Historial","El reloj de arriba muestra los últimos cambios."],
-  ["Tres puntos","Al lado de su nombre: cambiar usuario, cambiar contraseña y salir.","as"],
-  ["Tres puntos","Al lado de su nombre: horarios de los filtros y nombres de los locales.","s"]]],
+  ["Tres puntos","Al lado de su nombre: cambiar usuario, cambiar contraseña y salir.","o"],
+  ["Tres puntos","Al lado de su nombre: horarios de los filtros, nombres de los locales, cambiar usuario, cambiar contraseña y salir.","s"],
+  ["Tres puntos","Al lado de su nombre: salir de la cuenta.","c"],
+  ["Horario","Fuera del horario de su local la app no muestra nada. Si necesita entrar, pídale permiso a su coordinador.","c"],
+  ["Avisos","Le llega una notificación al celular cuando vetan a alguien.","","n"],
+  ["Avisos","La página avisa cuando vetan a alguien solo si está abierta y el navegador lo permite.","","w"],
+  ["Pantallazos","En la app no se pueden tomar pantallazos.","c","n"],
+  ["Pantallazos","Usted sí puede tomar pantallazos en la app.","as","n"],
+  ["Instalar","En Android puede descargar la app desde la pantalla de entrada. En iPhone, en Safari toque Compartir y luego Agregar a inicio.","","w"],
+  ["Actualizaciones","La app se actualiza sola: si sale algo nuevo, ciérrela y ábrala otra vez.","","n"],
+  ["Actualizaciones","Si algo se ve viejo, recargue la página.","","w"]]],
  detail:["Ficha de la persona",[
   ["Fotos","Deslice el dedo para pasar las fotos. Toque una para verla en pantalla completa."],
   ["Poner de principal","Deje la foto que se ve como la primera, la que sale en la cuadrícula.","a"],
@@ -295,7 +305,8 @@ var AYUDA={
   ["Lo vetó y lo desvetó","Quién hizo el veto o el desveto y en qué local trabaja."],
   ["Fechas","Desde cuándo está vetado y cuándo se desveta."],
   ["Vetado en","En qué locales no puede entrar."],
-  ["Compartir","Manda la ficha como imagen por WhatsApp.","a"],
+  ["Compartir","Manda la ficha como imagen por WhatsApp u otra app.","as","n"],
+  ["Compartir","En el celular abre el menú de compartir del navegador. En el PC sale el botón Descargar imagen para mandarla después.","as","w"],
   ["Editar","Cambia nombre, fotos, motivo, lugar, fechas o locales.","a"],
   ["Desvetar","Escoja los locales y la fecha (sale la de hoy, se puede poner una anterior).","a"],
   ["Volver a vetar","Si la persona ya estaba desvetada, se le crea un veto nuevo.","a"],
@@ -328,7 +339,8 @@ var AYUDA={
  locales:["Locales",[["Nombres","Cambie nombres, el orden con las flechas, agregue o quite locales."]]]};
 AYUDA.edit=AYUDA.form;AYUDA.accform=AYUDA.accounts;
 function vHelp(){var r=S.me?(S.me.role==="supremo"?"s":S.me.role==="admin"?"a":"c"):"c",A=AYUDA[S.view]||AYUDA.list;
-  var it=A[1].filter(function(x){return !x[2]||x[2].indexOf(r)>=0});
+  var pl=Backend.isNative&&Backend.isNative()?"n":"w";
+  var it=A[1].filter(function(x){return (!x[2]||x[2].indexOf(r)>=0||(r==="s"&&x[2].indexOf("a")>=0)||(r==="a"&&x[2].indexOf("o")>=0))&&(!x[3]||x[3]===pl)});
   return '<div class="overlay"><div class="sheet helps" role="dialog" aria-label="Ayuda"><div class="row between"><b style="font-size:18px">'+esc(A[0])+'</b><button class="iconbtn" data-help="0" aria-label="Cerrar" style="background:var(--chip);color:var(--fg)">'+IC.close+'</button></div>'+
    it.map(function(x){return '<div class="hitem"><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>'}).join("")+'</div></div>'}
 function vFiltros(){var l=S.filtros;
