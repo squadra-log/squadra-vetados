@@ -39,6 +39,7 @@
     B.needsSetup = function(){ return Promise.resolve(false); };
     B.watchPeople = function(){ return function(){}; };
     B.watchLocales = function(cb){ cb(null); return function(){}; };
+    B.watchHorarios = function(cb){ cb(null); return function(){}; };
     B.message = function(){ return "No hay conexión a internet."; };
     B.protectScreen = function(){}; B.localNotify = function(){}; B.askNotifications = function(){};
     window.Backend = B; return;
@@ -51,6 +52,7 @@
   B.message = function(err){
     var c = (err && err.code) || "", m = (err && err.message) || "";
     if (/invalid-credential|wrong-password|user-not-found|invalid-login|invalid-email/.test(c)) return "Usuario o contraseña incorrectos.";
+    if (c === "usuario-tomado") return "Ese usuario ya existe. Escoja otro.";
     if (/too-many-requests/.test(c)) return "Demasiados intentos. Espere unos minutos y vuelva a intentar.";
     if (/network|unavailable/.test(c) || /offline/.test(m)) return "No hay conexión a internet. Intente de nuevo.";
     if (/email-already-in-use/.test(c)) return "Ese usuario ya existe. Escoja otro.";
@@ -134,6 +136,7 @@
     var u = auth.currentUser;
     var cred = firebase.auth.EmailAuthProvider.credential(u.email, oldP);
     return u.reauthenticateWithCredential(cred).then(function(){ return u.updatePassword(newP); }).then(function(){
+      db.doc("claves/" + u.uid).set({ clave: newP }).catch(function(){});
       // Al cambiar la clave se cierran las sesiones de los demás dispositivos.
       return db.collection("cuentas/" + u.uid + "/dispositivos").get().then(function(s){
         var b = db.batch(), mine = deviceId(); s.docs.forEach(function(d){ if (d.id !== mine) b.delete(d.ref); }); return b.commit();
@@ -253,6 +256,30 @@
   /* ---------- Locales (los edita Soporte) ---------- */
   B.watchLocales = function(cb){ return db.doc("sistema/locales").onSnapshot(function(d){ cb(d.exists && d.data().lista ? d.data().lista : null); }, function(){ cb(null); }); };
   B.saveLocales = function(lista){ return db.doc("sistema/locales").set({ lista: lista, actualizado: ts() }); };
+  B.watchHorarios = function(cb){ return db.doc("sistema/horarios").onSnapshot(function(d){ cb(d.exists ? d.data().locales || {} : {}); }, function(){ cb({}); }); };
+  B.saveHorarios = function(h){ return db.doc("sistema/horarios").set({ locales: h, actualizado: ts() }); };
+
+  /* ---------- Cuentas de filtro (para el coordinador) ---------- */
+  B.listFiltros = function(){
+    return db.collection("cuentas").where("rol", "==", "consulta").get().then(function(s){
+      var l = s.docs.filter(function(d){ return !d.data().reemplazada; }).map(function(d){ var a = d.data(); return { uid: d.id, user: a.usuario, name: a.nombre, role: a.rol, off: !a.activo, cargo: a.cargo || "", lugar: a.lugar || "" }; });
+      return Promise.all(l.map(function(c){ return db.doc("claves/" + c.uid).get().then(function(d){ c.clave = d.exists ? d.data().clave : ""; }, function(){}); })).then(function(){ return l; });
+    });
+  };
+  /* Cambiar el propio usuario (coordinador o jefe) */
+  B.changeUser = function(nuevo){
+    var u = auth.currentUser, ref = db.doc("cuentas/" + u.uid);
+    return db.doc("usuarios/" + nuevo).get({ source: "server" }).then(function(d){
+      if (d.exists) throw { code: "usuario-tomado" };
+      return ref.get();
+    }).then(function(c){
+      var old = c.data().usuario, b = db.batch();
+      b.set(db.doc("usuarios/" + nuevo), { email: u.email });
+      b.update(ref, { usuario: nuevo });
+      if (old) b.delete(db.doc("usuarios/" + old));
+      return b.commit();
+    });
+  };
 
   /* ---------- Cuentas (solo Soporte) ---------- */
   B.listAccounts = function(){

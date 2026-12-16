@@ -10,6 +10,8 @@ service cloud.firestore {
     function activo() { return tieneCuenta() && yo().activo == true; }
     function admin() { return activo() && yo().rol in ['admin', 'supremo']; }
     function soporte() { return activo() && yo().rol == 'supremo'; }
+    function coord() { return activo() && yo().rol == 'admin'; }
+    function miCorreo() { return request.auth.token.email; }
     function listoPath() { return /databases/$(database)/documents/sistema/listo; }
 
     // Marca de que ya se creó la primera cuenta de Soporte
@@ -18,6 +20,12 @@ service cloud.firestore {
       allow create: if signedIn() && !exists(listoPath())
         && getAfter(cuentaPath()).data.rol == 'supremo';
       allow update, delete: if false;
+    }
+
+    // Horarios de uso de los filtros por local (los define Soporte)
+    match /sistema/horarios {
+      allow read: if activo();
+      allow write: if soporte();
     }
 
     // Nombres de locales (los edita Soporte)
@@ -31,14 +39,21 @@ service cloud.firestore {
       allow get: if true;
       allow list: if false;
       allow create: if soporte()
-        || (signedIn() && !exists(listoPath()) && existsAfter(listoPath()));
+        || (signedIn() && !exists(listoPath()) && existsAfter(listoPath()))
+        // Coordinador o jefe cambiando su propio usuario
+        || (admin() && yo().usuario != 'soporte' && request.resource.data.email == miCorreo()
+            && getAfter(cuentaPath()).data.usuario == u);
       // El usuario "soporte" nadie lo puede cambiar ni borrar
       allow update, delete: if (soporte() && u != 'soporte')
         || (signedIn() && !exists(listoPath()) && existsAfter(listoPath()));
+      allow delete: if admin() && u != 'soporte' && resource.data.email == miCorreo()
+        && getAfter(cuentaPath()).data.usuario != u;
     }
 
     match /cuentas/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || soporte());
+      // El coordinador ve las cuentas de filtro
+      allow read: if coord() && resource.data.rol == 'consulta';
       // Soporte crea cuentas; o la primera cuenta de Soporte durante la configuración inicial
       allow create: if (soporte() && request.resource.data.usuario != 'soporte')
         || (signedIn() && request.auth.uid == uid
@@ -48,6 +63,11 @@ service cloud.firestore {
       allow update: if soporte() && resource.data.usuario != 'soporte'
         && request.resource.data.usuario != 'soporte';
       allow delete: if soporte() && resource.data.usuario != 'soporte';
+      // Coordinador o jefe cambia su propio usuario
+      allow update: if admin() && request.auth.uid == uid && resource.data.usuario != 'soporte'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usuario'])
+        && request.resource.data.usuario != 'soporte'
+        && getAfter(/databases/$(database)/documents/usuarios/$(request.resource.data.usuario)).data.email == miCorreo();
     }
 
     // Dispositivos donde cada cuenta tiene la sesión iniciada
@@ -69,9 +89,13 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // Claves que entrega Soporte: solo Soporte las ve
+    // Claves que entrega Soporte: Soporte las ve todas; el coordinador solo las de los filtros
     match /claves/{uid} {
       allow read, write: if soporte();
+      allow read: if coord() && get(/databases/$(database)/documents/cuentas/$(uid)).data.rol == 'consulta';
+      // Cada coordinador o jefe actualiza la suya al cambiar la contraseña
+      allow write: if admin() && request.auth.uid == uid && yo().usuario != 'soporte'
+        && request.resource.data.keys().hasOnly(['clave']);
     }
 
     match /personas/{pid} {

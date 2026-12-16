@@ -102,6 +102,8 @@ var IC={
  pencil:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>',
  check:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
  star:'<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>',
+ clock:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+ more:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>',
  store:'<svg aria-hidden="true" width="55%" height="55%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 4.5 4h15L21 9.5"/><path d="M3 9.5a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/><path d="M10 20v-5h4v5"/></svg>',
  prev:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
  next:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
@@ -159,7 +161,7 @@ function vList(){
   else ps=ps.slice().sort(function(a,b){return last(b).desde<last(a).desde?-1:1});
   var sortLbl=S.tab==="desvetados"?"fecha de desveto":"fecha de veto";
   var h=(S.offline?'<div class="offline">Sin internet: está viendo lo último que se cargó.</div>':'')+'<div class="top"><div class="row between"><div class="row"><img class="logo" alt="Squadra Servicios Logísticos" src="'+ICON+'\"><div><div class="eyebrow">Squadra · Control</div><h1>Vetados</h1></div></div><div class="row" style="gap:8px">'+(S.me&&S.me.role==="supremo"?'<button class="iconbtn" data-go="accounts" aria-label="Cuentas">'+IC.users+'</button>':'')+'<button class="iconbtn" data-menu="1" aria-label="Mi cuenta">'+IC.exit+'</button><button class="iconbtn" data-go="historial" aria-label="Ver historial">'+IC.hist+'</button></div></div>'+
-   '<button class="mechip" data-menu="1">'+polo(S.me,"sm")+'<span class="mct"><b>'+esc(S.me.name)+'</b><span>'+esc(cargoTxt(S.me))+'</span></span></button>'+
+   '<button class="mechip" data-menu="1">'+polo(S.me,"sm")+'<span class="mct"><b>'+esc(S.me.name)+'</b><span>'+esc(cargoTxt(S.me))+'</span></span><span class="dots3" aria-label="Opciones">'+IC.more+'</span></button>'+
    '<label class="search" for="q">'+IC.search+'<input id="q" type="search" placeholder="Buscar por nombre" value="'+esc(S.q)+'"></label></div>';
   h+='<div class="vlocs" role="group" aria-label="Local">'+[{k:"todos",t:"Todos"}].concat(LOCALES).map(function(o){var n=S.people.filter(function(p){return inLocal(p,o.k)&&active(p)}).length;return '<button class="vloc" data-loc="'+o.k+'" aria-pressed="'+(S.loc===o.k)+'" aria-label="'+esc(o.t)+', '+n+' vetados">'+lgo(o.k,o.t,"vl")+'<span class="vt"><span class="vn">'+esc(o.t)+'</span><span class="vc">'+(n===1?"1 vetado":n+" vetados")+'</span></span></button>'}).join("")+'</div>';
   var selOn=isSop()&&S.selMode&&S.tab==="vetados";
@@ -239,6 +241,45 @@ function vetadoPor(p){var l=S.logs&&S.logs[p.id];if(!l||l==="error")return "";
   var ve=srt.filter(function(y){return VETO[y.tipo]})[0],de=!a?srt.filter(function(y){return DESV[y.tipo]})[0]:null;
   if(!ve&&!de)return "";
   return '<div class="card" style="gap:12px">'+(ve?quienRow("Lo vetó",ve,"#B42318"):'')+(de?quienRow("Lo desvetó",de,"#0E6B5C"):'')+'</div>'}
+var DIAS=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+function hm(t){var p=String(t||"").split(":");return (+p[0]||0)*60+(+p[1]||0)}
+function hora12(t){var m=hm(t),h=Math.floor(m/60),mm=m%60;return ((h%12)||12)+(mm?":"+(mm<10?"0":"")+mm:"")+(h<12?" a. m.":" p. m.")}
+function bogota(){var d=new Date(Date.now()-5*3600e3);return {d:d.getUTCDay(),m:d.getUTCHours()*60+d.getUTCMinutes()}}
+function abiertoLocal(k,now){var H=S.hor&&S.hor[k];if(!H)return true;now=now||bogota();
+  var t=H[now.d],y=H[(now.d+6)%7];
+  if(t&&t.on){var a=hm(t.a),b=hm(t.b);if(b>a?now.m>=a&&now.m<b:now.m>=a)return true}
+  if(y&&y.on){var a2=hm(y.a),b2=hm(y.b);if(b2<=a2&&now.m<b2)return true}
+  return false}
+function bloqueado(){if(!S.me||S.me.role!=="consulta"||!S.hor)return false;var k=S.me.lugar;
+  if(!k||k==="todos")return !LOCALES.some(function(o){return abiertoLocal(o.k)})&&LOCALES.some(function(o){return S.hor[o.k]});
+  return !abiertoLocal(k)}
+function proxApertura(k){var H=S.hor&&S.hor[k];if(!H)return "";var n=bogota();
+  for(var i=0;i<7;i++){var d=(n.d+i)%7,t=H[d];if(t&&t.on&&(i>0||hm(t.a)>n.m))return (i===0?"hoy":i===1?"mañana":"el "+DIAS[d].toLowerCase())+" a las "+hora12(t.a)}return ""}
+function vCerrado(){var k=S.me.lugar,lg=lugarNom(k),px=k&&k!=="todos"?proxApertura(k):"";
+  return '<div class="closed"><img alt="Squadra" src="'+LOGO+'"><h2>Fuera de horario</h2><p>'+(lg&&k!=="todos"?esc(lg)+' está cerrado ahora.':'Los locales están cerrados ahora.')+(px?'<br>La app se abre '+px:'')+'</p><button class="btn navy" data-logout="1">'+IC.exit+'Salir</button></div>'}
+function vHorarios(){var H=S.horEdit||{},k=S.horLoc||(LOCALES[0]&&LOCALES[0].k),L=H[k];
+  var h=header("Horarios de los filtros","list","Cancelar")+'<div class="body" style="gap:12px"><span class="tsub">Fuera de este horario las cuentas de filtro de cada local no pueden abrir la app ni la página. Coordinadores, jefe y Soporte no tienen horario.</span>'+
+   '<div class="vlocs" style="padding:0;margin:0 -16px;padding:0 16px">'+LOCALES.map(function(o){return '<button type="button" class="vloc" data-horloc="'+o.k+'" aria-pressed="'+(o.k===k)+'">'+lgo(o.k,o.t,"vl")+'<span class="vt"><span class="vn">'+esc(o.t)+'</span><span class="vc">'+(H[o.k]?"Con horario":"Sin horario")+'</span></span></button>'}).join("")+'</div>';
+  if(!L)h+='<div class="card" style="align-items:center;text-align:center;gap:10px"><span class="tsub">Este local no tiene horario: sus filtros pueden entrar a cualquier hora.</span><button type="button" class="btn navy" data-horon="1">'+IC.clock+'Ponerle horario</button></div>';
+  else{h+='<div class="hlist">'+[1,2,3,4,5,6,0].map(function(d){var t=L[d]||{on:false,a:"20:00",b:"04:00"};
+      return '<div class="hday'+(t.on?' on':'')+'"><button type="button" class="hsw" data-hday="'+d+'" aria-pressed="'+!!t.on+'" aria-label="'+DIAS[d]+' abierto"><span></span></button><b>'+DIAS[d]+'</b>'+(t.on?'<span class="tsub" style="flex:1;color:var(--greentext);font-weight:600">'+hora12(t.a)+' a '+hora12(t.b)+'</span><span class="htm"><input type="time" class="hin" data-d="'+d+'" data-f="a" value="'+t.a+'" aria-label="Abre el '+DIAS[d]+'"><span class="tsub">a</span><input type="time" class="hin" data-d="'+d+'" data-f="b" value="'+t.b+'" aria-label="Cierra el '+DIAS[d]+'"></span>':'<span class="tsub" style="flex:1">Cerrado</span>')+'</div>'}).join("")+'</div>'+
+    '<span class="tsub">Si cierra después de medianoche, ponga la hora de cierre del día siguiente (por ejemplo 9:00 p. m. a 4:00 a. m.).</span>'+
+    '<div class="row" style="gap:10px"><button type="button" class="btn" style="flex:1;background:var(--chip);color:var(--fg)" data-horcopy="1">Copiar a los demás locales</button><button type="button" class="btn" style="flex:1;background:transparent;border:1.5px solid var(--red);color:var(--redtext)" data-horoff="1">Quitar horario</button></div>'}
+  return h+(S.err?'<p class="err">'+esc(S.err)+'</p>':'')+'<button type="button" class="btn green" data-horsave="1">'+IC.check+'Guardar horarios</button></div>'}
+function syncHor(){document.querySelectorAll(".hin").forEach(function(i){var L=S.horEdit[S.horLoc];if(L&&L[i.dataset.d])L[i.dataset.d][i.dataset.f]=i.value})}
+function vFiltros(){var l=S.filtros;
+  var h=header("Cuentas de filtro","list")+'<div class="body" style="gap:14px">';
+  if(l===null)return h+'<div class="empty"><div class="spin" style="margin:0 auto 10px"></div>Cargando…</div></div>';
+  if(l==="error")return h+'<div class="empty">No se pudieron cargar las cuentas.</div></div>';
+  var g=[{k:"todos",t:"Todos los locales"}].concat(LOCALES).concat([{k:"",t:"Sin local"}]);
+  g.forEach(function(o){var c=l.filter(function(x){return (x.lugar||"")===o.k});if(!c.length)return;
+    h+='<div class="month" style="margin:4px 0 0"><span class="row" style="gap:8px">'+(o.k?lgo(o.k,o.t,"xs"):'')+esc(o.t)+'</span><span class="mc">'+c.length+'</span></div>'+
+     c.map(function(x){var sh=S.showKey&&S.showKey[x.uid];return '<div class="hrow" style="cursor:default">'+polo(x,"md")+'<span class="info"><span style="font-size:15px;font-weight:700">'+esc(x.name)+(x.off?' <span class="tag r">Desactivada</span>':'')+'</span><span class="why">Usuario: <b style="color:var(--fg)">'+esc(x.user)+'</b></span><span class="why">Clave: <b style="color:var(--fg)">'+(x.clave?(sh?esc(x.clave):"••••••"):"No guardada")+'</b></span></span>'+(x.clave?'<button class="iconbtn" data-showkey="'+x.uid+'" aria-label="'+(sh?"Ocultar":"Ver")+' clave" style="background:var(--chip);color:var(--fg)">'+IC.eye+'</button>':'')+'</div>'}).join("")});
+  return h+(l.length?'':'<div class="empty">No hay cuentas de filtro.</div>')+'</div>'}
+function vUser(){return header("Cambiar usuario","list","Cancelar")+'<form class="body" id="userf" novalidate>'+
+  '<span class="tsub">Usuario actual: <b style="color:var(--fg)">'+esc(S.me.user)+'</b>. Con el nuevo usuario entra con la misma contraseña.</span>'+
+  '<label class="field" for="nuser">Nuevo usuario<input id="nuser" type="text" autocapitalize="none" autocomplete="username" placeholder="Ej. solar"></label>'+
+  (S.err?'<p class="err">'+esc(S.err)+'</p>':'')+'<button class="btn navy" type="submit">Guardar</button></form>'}
 function quePaso(v){
   return '<div class="card qp"><span class="lbl">Qué pasó</span>'+
    (v.lugar?'<div class="qpl">'+lgo(lugarKey(v.lugar),v.lugar,"md")+'<span style="display:flex;flex-direction:column;gap:1px"><span class="tsub">Lugar del problema</span><b>'+esc(v.lugar)+'</b></span></div>':'<div class="qpl"><span class="lgo md gen" style="background:var(--chip);color:var(--muted)">'+IC.pin+'</span><span style="display:flex;flex-direction:column;gap:1px"><span class="tsub">Lugar del problema</span><b style="color:var(--muted)">Sin definir</b></span></div>')+
@@ -374,7 +415,8 @@ function vHist(){
 
 function render(){
   var app=document.getElementById("app"), V=S.view;
-  app.innerHTML = V==="start"?vStart():V==="login"?vLogin():V==="list"?vList():V==="detail"?vDetail():V==="form"?vForm():V==="edit"?vEdit():V==="accounts"?vAccounts():V==="accform"?vAccForm():V==="pwd"?vPwd():V==="locales"?vLocales():vHist();
+  if(V!=="start"&&V!=="login"&&bloqueado()){app.innerHTML=vCerrado();return}
+  app.innerHTML = V==="start"?vStart():V==="login"?vLogin():V==="list"?vList():V==="detail"?vDetail():V==="form"?vForm():V==="edit"?vEdit():V==="accounts"?vAccounts():V==="accform"?vAccForm():V==="pwd"?vPwd():V==="locales"?vLocales():V==="horarios"?vHorarios():V==="filtros"?vFiltros():V==="user"?vUser():vHist();
   var zp=V==="detail"&&S.zoom?find(S.id):null;
   if(V==="detail"&&!find(S.id)){S.view="list";return render()}
   var lsel=document.querySelector('.vloc[aria-pressed="true"]');if(lsel){var lc=lsel.parentNode;lc.scrollLeft=lsel.offsetLeft-lc.offsetLeft-lc.clientWidth/2+lsel.offsetWidth/2}
@@ -431,6 +473,16 @@ document.addEventListener("click",function(e){
   if(d.closemenu){S.menu=false;render();return}
   if(d.logout){S.menu=false;Backend.logout();return}
   if(d.pwd){S.menu=false;go("pwd");return}
+  if(d.gohor){S.menu=false;S.err="";S.horEdit=JSON.parse(JSON.stringify(S.hor||{}));S.horLoc=LOCALES[0]&&LOCALES[0].k;go("horarios");return}
+  if(d.horloc){syncHor();S.horLoc=d.horloc;render();return}
+  if(d.horon){var L0={};for(var dd=0;dd<7;dd++)L0[dd]={on:dd===0||dd>=4,a:"20:00",b:"03:00"};S.horEdit[S.horLoc]=L0;render();return}
+  if(d.horoff){delete S.horEdit[S.horLoc];render();return}
+  if(d.hday){syncHor();var t0=S.horEdit[S.horLoc][d.hday]||{a:"20:00",b:"03:00"};t0.on=!t0.on;S.horEdit[S.horLoc][d.hday]=t0;render();return}
+  if(d.horcopy){syncHor();var src=S.horEdit[S.horLoc];LOCALES.forEach(function(o){S.horEdit[o.k]=JSON.parse(JSON.stringify(src))});notify("Horario copiado a todos los locales");render();return}
+  if(d.horsave){syncHor();save("Guardando horarios…",Backend.saveHorarios(S.horEdit),function(){notify("Horarios guardados");go("list")});return}
+  if(d.gofil){S.menu=false;S.filtros=null;S.showKey={};go("filtros");Backend.listFiltros().then(function(l){S.filtros=l;render()},function(){S.filtros="error";render()});return}
+  if(d.showkey){S.showKey[d.showkey]=!S.showKey[d.showkey];render();return}
+  if(d.gouser){S.menu=false;S.err="";go("user");return}
   if(d.golocales){S.menu=false;S.locEdit=LOCALES.map(function(o){return {k:o.k,t:o.t}});S.locDel=null;go("locales");return}
   if(d.locup!==undefined||d.locdown!==undefined){syncLoc();var i=+(d.locup!==undefined?d.locup:d.locdown),j=d.locup!==undefined?i-1:i+1,L=S.locEdit;if(j>=0&&j<L.length){var t=L[i];L[i]=L[j];L[j]=t}render();return}
   if(d.locadd){syncLoc();S.locEdit.push({k:"",t:""});render();var ins=document.querySelectorAll(".locin");if(ins.length)ins[ins.length-1].focus();return}
@@ -534,6 +586,10 @@ document.addEventListener("submit",function(e){
     if(n1.length<6){S.err="La nueva contraseña debe tener al menos 6 caracteres.";render();return}
     if(n1!==n2){S.err="Las dos contraseñas nuevas no coinciden.";render();return}
     save("Cambiando contraseña…",Backend.changePassword(o,n1),function(){go("list");notify("Contraseña cambiada. Se cerró la sesión en sus otros dispositivos.")});return}
+  if(e.target.id==="userf"){var nu=cleanUser(document.getElementById("nuser").value);
+    if(!nu){S.err="Escriba el nuevo usuario.";render();return}
+    if(nu==="soporte"||nu===S.me.user){S.err="Ese usuario no se puede usar.";render();return}
+    save("Cambiando usuario…",Backend.changeUser(nu),function(){S.me.user=nu;go("list");notify("Usuario cambiado. Ahora entra con "+nu)});return}
   if(e.target.id==="aform"){
     syncAcc();var A=S.acc;A.user=cleanUser(A.user);A.name=A.name.trim();
     if(!A.name){S.err="Escriba el nombre.";render();return}
@@ -638,7 +694,10 @@ function vDevices(uid){
 /* Menú "Mi cuenta" */
 function vMenu(){return '<div class="overlay"><div class="sheet" role="dialog" aria-label="Mi cuenta">'+
   '<div class="row between"><span class="row" style="gap:12px">'+polo(S.me,"md")+'<span style="display:flex;flex-direction:column;gap:2px"><b style="font-size:16px">'+esc(S.me?S.me.name:"")+'</b><span class="tsub">'+esc(S.me?(cargoTxt(S.me)?cargoTxt(S.me)+" · ":"")+"Usuario: "+S.me.user:"")+'</span></span></span><button class="iconbtn" data-closemenu="1" aria-label="Cerrar" style="background:var(--chip);color:var(--fg)">'+IC.close+'</button></div>'+
-  (S.me&&S.me.role==="supremo"?'<button class="menuitem" data-golocales="1">'+IC.pin+'Locales</button>':'')+
+  (S.me&&S.me.role==="supremo"?'<button class="menuitem" data-gohor="1">'+IC.clock+'Horarios de los filtros</button><button class="menuitem" data-golocales="1">'+IC.pin+'Locales</button>':'')+
+  (S.me&&S.me.role==="admin"?'<button class="menuitem" data-gofil="1">'+IC.users+'Cuentas de filtro</button>':'')+
+  (S.me&&S.me.role!=="consulta"&&S.me.user!=="soporte"?'<button class="menuitem" data-gouser="1">'+IC.pencil+'Cambiar usuario</button>':'')+
+  (S.me&&S.me.user!=="soporte"?'<button class="menuitem" data-pwd="1">'+IC.lock+'Cambiar contraseña</button>':'')+
   '<button class="menuitem" data-logout="1" style="color:var(--redtext)">'+IC.exit+'Salir</button></div></div>'}
 function vPwd(){return header("Cambiar contraseña","list","Cancelar")+'<form class="body" id="pwdf" novalidate>'+
   '<label class="field" for="pold">Contraseña actual<input id="pold" type="password" autocomplete="current-password"></label>'+
@@ -701,7 +760,7 @@ function prepareShare(){var p=find(S.id);if(!p)return;S.shareImg="";
   ensurePhotos(p,function(){fichaImage(p).then(function(url){S.shareImg=url;render()},function(){S.share=false;render();notify("No se pudo preparar la imagen.")})})}
 
 /* Sesión y datos en vivo */
-var stopPeople=null,firstSnap=true,stopLocales=null;
+var stopPeople=null,firstSnap=true,stopLocales=null,stopHor=null;
 function onPeople(list,changes,fromCache){
   var prev={};S.people.forEach(function(p){prev[p.id]=p});
   S.people=list.map(function(p){p.color=colorFor(p.id);applyCache(p);return p});
@@ -719,6 +778,7 @@ Backend.onSession(function(me,reason){
   S.booting=false;
   if(stopPeople){stopPeople();stopPeople=null}
   if(stopLocales&&!me){stopLocales();stopLocales=null}
+  if(stopHor&&!me){stopHor();stopHor=null}
   if(!me){
     S.me=null;S.role=null;S.people=[];S.ready=false;S.photoCache={};S.accounts=[];Backend.protectScreen(false);
     var show=function(need){S.setup=need;go("start");S.err=reason||"";render()};Backend.needsSetup().then(show,function(){show(false)});
@@ -729,6 +789,7 @@ Backend.onSession(function(me,reason){
   if(first){S.tab="vetados";S.q="";firstSnap=true;S.openedAt=Date.now();S.ready=false;go("list");Backend.askNotifications()}else render();
   stopPeople=Backend.watchPeople(onPeople,function(err){S.err=Backend.message(err);render()});
   if(!stopLocales)stopLocales=Backend.watchLocales(function(list){setLocales(list);render()});
+  if(!stopHor&&Backend.watchHorarios)stopHor=Backend.watchHorarios(function(h){S.hor=h||{};render()});
 });
 window.addEventListener("online",function(){S.offline=false;render()});
 window.addEventListener("offline",function(){S.offline=true;render()});
@@ -749,7 +810,7 @@ function appBack(){
   if(V==="edit"){S.edit=null;go("detail");return}
   if(V==="form"){var fd=S.form&&S.form.fromDetail;S.form=null;go(fd?"detail":"list");return}
   if(V==="accform"){S.acc=null;go("accounts");return}
-  if(V==="detail"||V==="historial"||V==="accounts"||V==="pwd"||V==="locales"){go("list");return}
+  if(V==="detail"||V==="historial"||V==="accounts"||V==="pwd"||V==="locales"||V==="horarios"||V==="filtros"||V==="user"){go("list");return}
   render();
 }
 window.addEventListener("popstate",function(){
