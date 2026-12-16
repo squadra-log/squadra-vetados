@@ -487,3 +487,18 @@ button:active,.vloc:active,.lgb:active,.chipb:active,.hrow:active{transform:scal
 .fbt{display:flex;gap:6px}
 .nkey{height:40px;font-size:13px;background:transparent;border:1.5px solid var(--line);color:var(--fg)}
 .nkey.warn{background:var(--red);border-color:var(--red);color:#fff}
+#wm{position:fixed;inset:0;z-index:60;pointer-events:none;background-repeat:repeat}
+.fst{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-top:2px}
+.fst i{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.fst.on{color:var(--greentext);font-weight:700}.fst.on i{background:#22C55E;box-shadow:0 0 0 3px rgba(34,197,94,.25)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.facts .nkey{padding:0 6px;font-size:12.5px;gap:5px}
+.facts .nkey svg{width:15px;height:15px}
+.fban{display:flex;align-items:center;gap:8px;border-radius:8px;padding:8px 10px;font-size:13px;font-weight:600}
+.fban span{flex:1}.fban svg{width:16px;height:16px}
+.fban button{border:0;border-radius:6px;padding:6px 10px;font-weight:700;font-size:12px}
+.fban.off{background:rgba(180,35,24,.18);color:#FCA5A5}.fban.off button{background:#B42318;color:#fff}
+.fban.ok{background:rgba(14,107,92,.2);color:var(--greentext)}.fban.ok button{background:var(--chip);color:var(--fg)}
+.fperm{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fperm .tsub{flex-basis:100%}
+.facts .nkey{white-space:nowrap}

@@ -68,19 +68,27 @@
   /* ---------- Sesión ---------- */
   var stopMe = null, stopDev = null, kickReason = "", freshLogin = false, beat = null;
   function devRef(uid){ return db.doc("cuentas/" + uid + "/dispositivos/" + deviceId()); }
-  function startDevice(uid){
+  function startDevice(uid, solo){
     var ref = devRef(uid), info = deviceInfo(), reg = false;
     try { reg = localStorage.getItem("squadra.devreg") === uid; } catch(e) {}
     if (freshLogin || !reg) {
       freshLogin = false;
-      ref.set({ tipo: info.tipo, detalle: info.detalle, version: info.version, inicio: ts(), ultimoUso: ts(), enLinea: true }).catch(function(){});
+      var nuevo = function(otro){ var o = { tipo: info.tipo, detalle: info.detalle, version: info.version, inicio: ts(), ultimoUso: ts(), enLinea: true }; if (otro) o.desplazo = otro; ref.set(o).catch(function(){}); };
+      if (!solo) nuevo("");
+      else db.collection("cuentas/" + uid + "/dispositivos").get().then(function(s){
+        // Los filtros solo pueden tener un celular: se cierra la sesión en los demás
+        var otros = s.docs.filter(function(d){ return d.id !== ref.id; }), b = db.batch();
+        otros.forEach(function(d){ b.delete(d.ref); });
+        nuevo(otros.length ? (otros[0].data().detalle || otros[0].data().tipo || "otro celular") : "");
+        return otros.length ? b.commit() : null;
+      }).catch(function(){ nuevo(""); });
       try { localStorage.setItem("squadra.devreg", uid); } catch(e) {}
     } else {
       ref.update({ ultimoUso: ts(), version: info.version, enLinea: true, tipo: info.tipo, detalle: info.detalle }).catch(function(){});
     }
     // Si Soporte cierra la sesión de este dispositivo, se sale de inmediato.
     stopDev = ref.onSnapshot({ includeMetadataChanges: true }, function(d){
-      if (!d.exists && !d.metadata.fromCache && !d.metadata.hasPendingWrites) B.logout("Soporte cerró la sesión en este dispositivo.", true);
+      if (!d.exists && !d.metadata.fromCache && !d.metadata.hasPendingWrites) B.logout("Se cerró la sesión en este celular.", true);
     }, function(){});
     // "En línea": se avisa cada 3 minutos mientras la app está abierta, y al cerrarla o dejarla en segundo plano.
     clearInterval(beat);
@@ -100,6 +108,7 @@
       if (!d.exists) B.logout("Esta cuenta no tiene acceso. Hable con Soporte.", true);
       else if (d.data().reemplazada) B.logout("Le cambiaron la clave. Entre con la clave nueva.", true);
       else if (!d.data().activo) B.logout("Esta cuenta está desactivada. Hable con Soporte.", true);
+      else if (d.data().bloqueoHasta > Date.now()) B.logout("Su cuenta está apagada por hoy. Hable con su coordinador.", true);
     }, function(){});
   }
   document.addEventListener("visibilitychange", function(){ if (!document.hidden) revisar(); });
@@ -117,8 +126,9 @@
         meUser = a.usuario || "";
         if (a.reemplazada) { B.logout("Le cambiaron la clave. Entre con la clave nueva.", true); return; }
         if (!a.activo) { B.logout("Esta cuenta está desactivada. Hable con Soporte.", true); return; }
-        if (!started) { started = true; if (meUser !== SUPREMO) startDevice(user.uid); }
-        cb({ uid: user.uid, user: a.usuario, name: a.nombre, role: a.rol, cargo: a.cargo || "", lugar: a.lugar || "" });
+        if (a.bloqueoHasta && a.bloqueoHasta > Date.now()) { B.logout("Su cuenta está apagada por hoy. Hable con su coordinador.", true); return; }
+        if (!started) { started = true; if (meUser !== SUPREMO) startDevice(user.uid, a.rol === "consulta"); }
+        cb({ uid: user.uid, user: a.usuario, name: a.nombre, role: a.rol, cargo: a.cargo || "", lugar: a.lugar || "", permisoHasta: a.permisoHasta || 0 });
       }, function(){ B.logout("No se pudo verificar la cuenta. Vuelva a entrar.", true); });
     });
   };
@@ -274,10 +284,16 @@
   /* ---------- Cuentas de filtro (para el coordinador) ---------- */
   B.listFiltros = function(){
     return db.collection("cuentas").where("rol", "==", "consulta").get().then(function(s){
-      var l = s.docs.filter(function(d){ return !d.data().reemplazada; }).map(function(d){ var a = d.data(); return { uid: d.id, user: a.usuario, name: a.nombre, role: a.rol, off: !a.activo, cargo: a.cargo || "", lugar: a.lugar || "" }; });
-      return Promise.all(l.map(function(c){ return db.doc("claves/" + c.uid).get().then(function(d){ c.clave = d.exists ? d.data().clave : ""; }, function(){}); })).then(function(){ return l; });
+      var l = s.docs.filter(function(d){ return !d.data().reemplazada; }).map(function(d){ var a = d.data(); return { uid: d.id, user: a.usuario, name: a.nombre, role: a.rol, off: !a.activo, cargo: a.cargo || "", lugar: a.lugar || "", bloqueoHasta: a.bloqueoHasta || 0, permisoHasta: a.permisoHasta || 0 }; });
+      return Promise.all(l.map(function(c){
+        return Promise.all([
+          db.doc("claves/" + c.uid).get().then(function(d){ c.clave = d.exists ? d.data().clave : ""; }, function(){}),
+          db.collection("cuentas/" + c.uid + "/dispositivos").get().then(function(s){ var ds = s.docs.map(devConv); c.devs = ds; }, function(){ c.devs = []; })
+        ]);
+      })).then(function(){ return l; });
     });
   };
+  B.setFiltro = function(uid, o){ return db.doc("cuentas/" + uid).update(o); };
   /* Cambiar el propio usuario (coordinador o jefe) */
   B.changeUser = function(nuevo){
     var u = auth.currentUser, ref = db.doc("cuentas/" + u.uid);
@@ -370,7 +386,7 @@
     });
   };
   function devConv(d){ var x = d.data(); return { id: d.id, uid: d.ref.parent.parent.id, tipo: x.tipo || "Dispositivo", detalle: x.detalle || "", version: x.version || 0,
-    enLinea: !!x.enLinea, inicio: x.inicio && x.inicio.toDate ? x.inicio.toDate().getTime() : 0, ultimoUso: x.ultimoUso && x.ultimoUso.toDate ? x.ultimoUso.toDate().getTime() : 0 }; }
+    enLinea: !!x.enLinea, inicio: x.inicio && x.inicio.toDate ? x.inicio.toDate().getTime() : 0, ultimoUso: x.ultimoUso && x.ultimoUso.toDate ? x.ultimoUso.toDate().getTime() : 0, desplazo: x.desplazo || "" }; }
   B.listDevices = function(){ return db.collectionGroup("dispositivos").get().then(function(s){ return s.docs.map(devConv); }); };
   B.closeDevice = function(uid, id){ return db.doc("cuentas/" + uid + "/dispositivos/" + id).delete(); };
   B.closeAllDevices = function(uid){

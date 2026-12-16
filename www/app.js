@@ -251,7 +251,7 @@ function abiertoLocal(k,now){var H=S.hor&&S.hor[k];if(!H)return true;now=now||bo
   if(t&&t.on){var a=hm(t.a),b=hm(t.b);if(b>a?now.m>=a&&now.m<b:now.m>=a)return true}
   if(y&&y.on){var a2=hm(y.a),b2=hm(y.b);if(b2<=a2&&now.m<b2)return true}
   return false}
-function bloqueado(){if(!S.me||S.me.role!=="consulta"||!S.hor)return false;var k=S.me.lugar;
+function bloqueado(){if(!S.me||S.me.role!=="consulta"||!S.hor)return false;if(S.me.permisoHasta>Date.now())return false;var k=S.me.lugar;
   if(!k||k==="todos")return !LOCALES.some(function(o){return abiertoLocal(o.k)})&&LOCALES.some(function(o){return S.hor[o.k]});
   return !abiertoLocal(k)}
 function proxApertura(k){var H=S.hor&&S.hor[k];if(!H)return "";var n=bogota();
@@ -268,6 +268,19 @@ function vHorarios(){var H=S.horEdit||{},k=S.horLoc||(LOCALES[0]&&LOCALES[0].k),
     '<div class="row" style="gap:10px"><button type="button" class="btn" style="flex:1;background:var(--chip);color:var(--fg)" data-horcopy="1">Copiar a los demás locales</button><button type="button" class="btn" style="flex:1;background:transparent;border:1.5px solid var(--red);color:var(--redtext)" data-horoff="1">Quitar horario</button></div>'}
   return h+(S.err?'<p class="err">'+esc(S.err)+'</p>':'')+'<button type="button" class="btn green" data-horsave="1">'+IC.check+'Guardar horarios</button></div>'}
 function syncHor(){document.querySelectorAll(".hin").forEach(function(i){var L=S.horEdit[S.horLoc];if(L&&L[i.dataset.d])L[i.dataset.d][i.dataset.f]=i.value})}
+function finNoche(){var n=new Date(Date.now()-5*3600e3),t=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate(),10)+5*3600e3;if(n.getUTCHours()>=10)t+=86400e3;return t}
+function horaDe(ms){return new Date(ms).toLocaleTimeString("es-CO",{hour:"numeric",minute:"2-digit",timeZone:"America/Bogota"})}
+function hace(ms){var m=Math.round((Date.now()-ms)/60000);return m<1?"hace un momento":m<60?"hace "+m+" min":m<1440?"hace "+Math.round(m/60)+" h":"hace "+Math.round(m/1440)+" días"}
+function estadoFiltro(x){var d=x.devs||[],last=d.reduce(function(a,b){return Math.max(a,b.ultimoUso||0)},0),on=d.some(function(v){return v.enLinea&&Date.now()-v.ultimoUso<7*60000});
+  var desp=d.filter(function(v){return v.desplazo})[0];
+  return '<span class="fst'+(on?' on':'')+'"><i></i>'+(on?'En línea ahora':last?'Visto '+hace(last):'No ha entrado')+'</span>'+(desp?'<span class="why" style="color:#F5C542">Entró en otro celular ('+esc(desp.detalle||desp.tipo)+') y se cerró la sesión del anterior · '+horaDe(desp.inicio)+'</span>':'')}
+function marca(){var w=document.getElementById("wm"),on=S.me&&S.me.role==="consulta"&&S.view!=="login"&&S.view!=="start";
+  if(!on){if(w)w.remove();return}
+  var t=(S.me.user+" · "+new Date().toLocaleString("es-CO",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit",timeZone:"America/Bogota"})).replace(/[<&"]/g,"");
+  if(w&&w.dataset.t===t)return;if(!w){w=document.createElement("div");w.id="wm";w.setAttribute("aria-hidden","true");document.body.appendChild(w)}
+  var svg='<svg xmlns="http://www.w3.org/2000/svg" width="260" height="150"><text x="130" y="80" text-anchor="middle" transform="rotate(-24 130 75)" font-family="Arial" font-size="15" font-weight="700" fill="white" fill-opacity=".16">'+t+'</text></svg>';
+  w.dataset.t=t;w.style.backgroundImage='url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'")'}
+setInterval(function(){try{marca()}catch(_){};if(S.me&&S.me.role==="consulta")render()},60000);
 function vFiltros(){var l=S.filtros;
   var h=header("Cuentas de filtro","list")+'<div class="body" style="gap:14px">';
   if(l===null)return h+'<div class="empty"><div class="spin" style="margin:0 auto 10px"></div>Cargando…</div></div>';
@@ -275,8 +288,13 @@ function vFiltros(){var l=S.filtros;
   var g=[{k:"todos",t:"Todos los locales"}].concat(LOCALES).concat([{k:"",t:"Sin local"}]);
   g.forEach(function(o){var c=l.filter(function(x){return (x.lugar||"")===o.k});if(!c.length)return;
     h+='<div class="month" style="margin:4px 0 0"><span class="row" style="gap:8px">'+(o.k?lgo(o.k,o.t,"xs"):'')+esc(o.t)+'</span><span class="mc">'+c.length+'</span></div>'+
-     c.map(function(x){var sh=S.showKey&&S.showKey[x.uid];return '<div class="fcard"><div class="hrow" style="cursor:default;border:0;padding:0;background:none">'+polo(x,"md")+'<span class="info"><span style="font-size:15px;font-weight:700">'+esc(x.name)+(x.off?' <span class="tag r">Desactivada</span>':'')+'</span><span class="why">Usuario: <b style="color:var(--fg)">'+esc(x.user)+'</b></span><span class="why">Clave: <b style="color:var(--fg)">'+(x.clave?(sh?esc(x.clave):"••••••"):"No guardada")+'</b></span></span>'+'<span class="fbt">'+(x.clave?'<button class="iconbtn" data-showkey="'+x.uid+'" aria-label="'+(sh?"Ocultar":"Ver")+' clave" style="background:var(--chip);color:var(--fg)">'+IC.eye+'</button>':'')+'</span></div>'+
-       '<button class="btn nkey'+(S.confKey===x.uid?' warn':'')+'" data-newkey="'+x.uid+'">'+IC.refresh+(S.confKey===x.uid?'Toque otra vez: '+esc(x.name)+' queda por fuera':'Actualizar clave')+'</button>'+
+     c.map(function(x){var sh=S.showKey&&S.showKey[x.uid];return '<div class="fcard"><div class="hrow" style="cursor:default;border:0;padding:0;background:none">'+polo(x,"md")+'<span class="info"><span style="font-size:15px;font-weight:700">'+esc(x.name)+(x.off?' <span class="tag r">Desactivada</span>':'')+'</span><span class="why">Usuario: <b style="color:var(--fg)">'+esc(x.user)+'</b></span><span class="why">Clave: <b style="color:var(--fg)">'+(x.clave?(sh?esc(x.clave):"••••••"):"No guardada")+'</b></span>'+estadoFiltro(x)+'</span>'+'<span class="fbt">'+(x.clave?'<button class="iconbtn" data-showkey="'+x.uid+'" aria-label="'+(sh?"Ocultar":"Ver")+' clave" style="background:var(--chip);color:var(--fg)">'+IC.eye+'</button>':'')+'</span></div>'+
+       (x.bloqueoHasta>Date.now()?'<div class="fban off">'+IC.lock+'<span>Apagada hasta mañana a las '+horaDe(x.bloqueoHasta)+'</span><button data-fon="'+x.uid+'">Encender</button></div>':'')+
+       (x.permisoHasta>Date.now()?'<div class="fban ok">'+IC.clock+'<span>Con permiso hasta las '+horaDe(x.permisoHasta)+'</span><button data-fperm="'+x.uid+':0">Quitar</button></div>':'')+
+       (S.permFor===x.uid?'<div class="fperm"><span class="tsub">Puede entrar fuera de horario durante:</span>'+[1,2,3,6].map(function(h){return '<button class="chipb" data-fperm="'+x.uid+':'+h+'">'+h+(h===1?" hora":" horas")+'</button>'}).join("")+'</div>':'')+
+       '<div class="facts"><button class="btn nkey'+(S.confKey===x.uid?' warn':'')+'" data-newkey="'+x.uid+'">'+IC.refresh+(S.confKey===x.uid?'Confirmar':'Clave')+'</button>'+
+       (x.bloqueoHasta>Date.now()?'':'<button class="btn nkey'+(S.confOff===x.uid?' warn':'')+'" data-foff="'+x.uid+'">'+IC.lock+(S.confOff===x.uid?'Confirmar':'Apagar hoy')+'</button>')+
+       '<button class="btn nkey" data-fpermo="'+x.uid+'">'+IC.clock+'Permiso</button></div>'+
        (S.newKey&&S.newKey.uid===x.uid?'<div class="card ok" style="gap:4px"><span class="tsub" style="color:inherit">Clave nueva de '+esc(x.user)+'</span><span class="big">'+esc(S.newKey.pass)+'</span><span class="tsub" style="color:inherit">La sesión que estaba abierta se cerró. Entréguele esta clave solo a quien sigue en el filtro.</span></div>':'')+'</div>'}).join("")});
   return h+(l.length?'':'<div class="empty">No hay cuentas de filtro.</div>')+'</div>'}
 function vUser(){return header("Cambiar usuario","list","Cancelar")+'<form class="body" id="userf" novalidate>'+
@@ -418,7 +436,7 @@ function vHist(){
 
 function render(){
   var app=document.getElementById("app"), V=S.view;
-  if(V!=="start"&&V!=="login"&&bloqueado()){app.innerHTML=vCerrado();return}
+  if(V!=="start"&&V!=="login"&&bloqueado()){app.innerHTML=vCerrado();marca();return}
   app.innerHTML = V==="start"?vStart():V==="login"?vLogin():V==="list"?vList():V==="detail"?vDetail():V==="form"?vForm():V==="edit"?vEdit():V==="accounts"?vAccounts():V==="accform"?vAccForm():V==="pwd"?vPwd():V==="locales"?vLocales():V==="horarios"?vHorarios():V==="filtros"?vFiltros():V==="user"?vUser():vHist();
   var zp=V==="detail"&&S.zoom?find(S.id):null;
   if(V==="detail"&&!find(S.id)){S.view="list";return render()}
@@ -426,6 +444,7 @@ function render(){
   document.getElementById("sheet").innerHTML = (S.busy&&S.view!=="start"?'<div class="busy" role="status"><div><span class="spin"></span>'+esc(S.busy)+'</div></div>':"")+(S.menu?vMenu():"")+(S.crop&&S.crop.img?vCrop():(S.share&&V==="detail")?vShare():zp&&zp.photos.length?'<div class="overlay zoomv"><div class="cart">'+zp.photos.map(function(src,k){return '<div class="zs"><img alt="Foto '+(k+1)+' de '+esc(nm(zp))+'" src="'+src+'"></div>'}).join("")+'</div>'+(zp.photos.length>1?'<span class="ctr zc">'+(Math.min(S.photo,zp.photos.length-1)+1)+'/'+zp.photos.length+'</span>':'')+'<button class="iconbtn" data-closeshare="1" aria-label="Cerrar foto" style="position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));background:rgba(255,255,255,.18)">'+IC.close+'</button></div>':"");
   if(S.crop&&S.crop.img)wireCrop();
   placeCar();
+  marca();
   syncGuard();
   if(V==="login"){var lu=document.getElementById("lu");lu&&lu.focus()}
 }
@@ -483,9 +502,15 @@ document.addEventListener("click",function(e){
   if(d.hday){syncHor();var t0=S.horEdit[S.horLoc][d.hday]||{a:"20:00",b:"03:00"};t0.on=!t0.on;S.horEdit[S.horLoc][d.hday]=t0;render();return}
   if(d.horcopy){syncHor();var src=S.horEdit[S.horLoc];LOCALES.forEach(function(o){S.horEdit[o.k]=JSON.parse(JSON.stringify(src))});notify("Horario copiado a todos los locales");render();return}
   if(d.horsave){syncHor();save("Guardando horarios…",Backend.saveHorarios(S.horEdit),function(){notify("Horarios guardados");go("list")});return}
-  if(d.gofil){S.menu=false;S.filtros=null;S.showKey={};S.newKey=null;S.confKey=null;go("filtros");Backend.listFiltros().then(function(l){S.filtros=l;render()},function(){S.filtros="error";render()});return}
+  if(d.gofil){S.menu=false;S.filtros=null;S.showKey={};S.newKey=null;S.confKey=null;S.confOff=null;S.permFor=null;go("filtros");Backend.listFiltros().then(function(l){S.filtros=l;render()},function(){S.filtros="error";render()});return}
   if(d.newkey){if(S.confKey!==d.newkey){S.confKey=d.newkey;render();return}S.confKey=null;var fx=(S.filtros||[]).filter(function(x){return x.uid===d.newkey})[0];if(!fx)return;var nk=pin6();
     save("Cambiando la clave…",Backend.resetPassword(fx.uid,nk),function(nuid){S.newKey={uid:nuid,pass:nk};fx.uid=nuid;fx.clave=nk;render()});return}
+  if(d.foff){if(S.confOff!==d.foff){S.confOff=d.foff;render();return}S.confOff=null;var fo=(S.filtros||[]).filter(function(x){return x.uid===d.foff})[0],t1=finNoche();
+    save("Apagando la cuenta…",Backend.setFiltro(fo.uid,{bloqueoHasta:t1,permisoHasta:0}),function(){fo.bloqueoHasta=t1;fo.permisoHasta=0;Backend.closeAllDevices&&Backend.closeAllDevices(fo.uid).catch(function(){});notify(fo.name+" queda apagado hasta mañana");render()});return}
+  if(d.fon){var fn=(S.filtros||[]).filter(function(x){return x.uid===d.fon})[0];save("Encendiendo…",Backend.setFiltro(fn.uid,{bloqueoHasta:0}),function(){fn.bloqueoHasta=0;render()});return}
+  if(d.fpermo){S.permFor=S.permFor===d.fpermo?null:d.fpermo;render();return}
+  if(d.fperm){var pp=d.fperm.split(":"),fp=(S.filtros||[]).filter(function(x){return x.uid===pp[0]})[0],h1=+pp[1],t2=h1?Date.now()+h1*3600e3:0;
+    save(h1?"Dando permiso…":"Quitando permiso…",Backend.setFiltro(fp.uid,h1?{permisoHasta:t2,bloqueoHasta:0}:{permisoHasta:0}),function(){fp.permisoHasta=t2;if(h1)fp.bloqueoHasta=0;S.permFor=null;notify(h1?fp.name+" puede entrar hasta las "+horaDe(t2):"Permiso quitado");render()});return}
   if(d.showkey){S.showKey[d.showkey]=!S.showKey[d.showkey];render();return}
   if(d.gouser){S.menu=false;S.err="";go("user");return}
   if(d.golocales){S.menu=false;S.locEdit=LOCALES.map(function(o){return {k:o.k,t:o.t}});S.locDel=null;go("locales");return}

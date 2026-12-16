@@ -76,7 +76,9 @@ service cloud.firestore {
           && getAfter(/databases/$(database)/documents/usuarios/$(request.resource.data.usuario)).data.email == miCorreo())
         || (coord() && resource.data.rol == 'consulta' && request.resource.data.rol == 'consulta'
           && request.resource.data.usuario == resource.data.usuario
-          && request.resource.data.reemplazada == true && request.resource.data.activo == false);
+          && request.resource.data.reemplazada == true && request.resource.data.activo == false)
+        || (coord() && resource.data.rol == 'consulta'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bloqueoHasta', 'permisoHasta']));
       allow delete: if soporte() && resource.data.usuario != 'soporte';
     }
 
