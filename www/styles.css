@@ -501,3 +501,11 @@ button:active,.vloc:active,.lgb:active,.chipb:active,.hrow:active{transform:scal
 .fperm{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .fperm .tsub{flex-basis:100%}
 .facts .nkey{white-space:nowrap}
+.iconbtn.help{font-size:19px;font-weight:800}
+.helps{max-height:82vh;overflow-y:auto;gap:4px}
+.hitem{display:flex;flex-direction:column;gap:3px;padding:11px 0;border-bottom:1px solid var(--line)}
+.hitem:last-child{border-bottom:0}
+.hitem b{font-size:15px}.hitem span{font-size:14px;color:var(--muted);line-height:1.45}
+.eyebrow{white-space:nowrap}
+.top .row[style*="gap:8px"]{gap:6px!important}
+.top .row[style*="gap:8px"] .iconbtn{width:40px;height:40px}

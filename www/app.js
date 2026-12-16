@@ -113,7 +113,7 @@ var IC={
 
 function go(view,extra){S.view=view;S.confirmQuick=null;if(view!=="list"){S.selMode=false;S.sel={}}S.err="";S.share=false;S.zoom=false;if(extra)for(var k in extra)S[k]=extra[k];render();var ph=document.getElementById("phone");window.scrollTo(0,0);}
 function notify(t){var n=document.getElementById("notif");document.getElementById("notiftext").textContent=t;n.classList.add("show");clearTimeout(notify.t);notify.t=setTimeout(function(){n.classList.remove("show")},3800)}
-function header(title,backView,backLabel){return '<div class="top"><div class="row between"><div class="row"><button class="iconbtn" data-go="'+backView+'" aria-label="'+(backLabel||"Volver")+'">'+(backLabel==="Cancelar"?IC.close:IC.back)+'</button><h1>'+esc(title)+'</h1></div><img class="logo sm" alt="Squadra" src="'+ICON+'\"></div></div>'}
+function header(title,backView,backLabel){return '<div class="top"><div class="row between"><div class="row"><button class="iconbtn" data-go="'+backView+'" aria-label="'+(backLabel||"Volver")+'">'+(backLabel==="Cancelar"?IC.close:IC.back)+'</button><h1>'+esc(title)+'</h1></div>'+'<button class="iconbtn help" data-help="1" aria-label="Ayuda">?</button>'+'</div></div>'}
 
 function vStart(){
   if(S.booting||(S.busy&&S.view==="start"))return bootScreen(S.busy||"Cargando…");
@@ -161,7 +161,7 @@ function vList(){
   else if(S.tab==="desvetados")ps=ps.filter(function(p){return !active(p)}).sort(function(a,b){var la=!!last(a).limpio,lb=!!last(b).limpio;if(la!==lb)return la?1:-1;return last(b).hasta<last(a).hasta?-1:1});
   else ps=ps.slice().sort(function(a,b){return last(b).desde<last(a).desde?-1:1});
   var sortLbl=S.tab==="desvetados"?"fecha de desveto":"fecha de veto";
-  var h=(S.offline?'<div class="offline">Sin internet: está viendo lo último que se cargó.</div>':'')+'<div class="top"><div class="row between"><div class="row"><img class="logo" alt="Squadra Servicios Logísticos" src="'+ICON+'\"><div><div class="eyebrow">Squadra · Control</div><h1>Vetados</h1></div></div><div class="row" style="gap:8px">'+(S.me&&S.me.role==="supremo"?'<button class="iconbtn" data-go="accounts" aria-label="Cuentas">'+IC.users+'</button>':S.me&&S.me.role==="admin"?'<button class="iconbtn" data-gofil="1" aria-label="Cuentas de filtro">'+IC.users+'</button>':'')+'<button class="iconbtn" data-menu="1" aria-label="Mi cuenta">'+IC.exit+'</button><button class="iconbtn" data-go="historial" aria-label="Ver historial">'+IC.hist+'</button></div></div>'+
+  var h=(S.offline?'<div class="offline">Sin internet: está viendo lo último que se cargó.</div>':'')+'<div class="top"><div class="row between"><div class="row"><img class="logo" alt="Squadra Servicios Logísticos" src="'+ICON+'\"><div><div class="eyebrow">Squadra · Control</div><h1>Vetados</h1></div></div><div class="row" style="gap:8px">'+(S.me&&S.me.role==="supremo"?'<button class="iconbtn" data-go="accounts" aria-label="Cuentas">'+IC.users+'</button>':S.me&&S.me.role==="admin"?'<button class="iconbtn" data-gofil="1" aria-label="Cuentas de filtro">'+IC.users+'</button>':'')+'<button class="iconbtn" data-menu="1" aria-label="Mi cuenta">'+IC.exit+'</button><button class="iconbtn" data-go="historial" aria-label="Ver historial">'+IC.hist+'</button>'+'<button class="iconbtn help" data-help="1" aria-label="Ayuda">?</button>'+'</div></div>'+
    '<button class="mechip" data-menu="1">'+polo(S.me,"sm")+'<span class="mct"><b>'+esc(S.me.name)+'</b><span>'+esc(cargoTxt(S.me))+'</span></span><span class="dots3" aria-label="Opciones">'+IC.more+'</span></button>'+
    '<label class="search" for="q">'+IC.search+'<input id="q" type="search" placeholder="Buscar por nombre" value="'+esc(S.q)+'"></label></div>';
   h+='<div class="vlocs" role="group" aria-label="Local">'+[{k:"todos",t:"Todos"}].concat(LOCALES).map(function(o){var n=S.people.filter(function(p){return inLocal(p,o.k)&&active(p)}).length;return '<button class="vloc" data-loc="'+o.k+'" aria-pressed="'+(S.loc===o.k)+'" aria-label="'+esc(o.t)+', '+n+' vetados">'+lgo(o.k,o.t,"vl")+'<span class="vt"><span class="vn">'+esc(o.t)+'</span><span class="vc">'+(n===1?"1 vetado":n+" vetados")+'</span></span></button>'}).join("")+'</div>';
@@ -189,7 +189,7 @@ function vList(){
 function vDetail(){
   var p=find(S.id), admin=S.role==="admin", a=active(p), v=last(p), n=p.vetos.length;
   var ph=p.photos.length?p.photos:(p.thumb?[p.thumb]:[]), i=Math.min(S.photo,Math.max(ph.length-1,0));
-  var h='<div class="detail"><div class="top"><div class="row between"><button class="iconbtn" data-go="list" aria-label="Volver">'+IC.back+'</button><img class="logo sm" alt="Squadra" src="'+ICON+'\"></div>'+
+  var h='<div class="detail"><div class="top"><div class="row between"><button class="iconbtn" data-go="list" aria-label="Volver">'+IC.back+'</button>'+'<button class="iconbtn help" data-help="1" aria-label="Ayuda">?</button>'+'</div>'+
    carousel(p,ph,i,admin)+
    '<div style="display:flex;flex-direction:column;gap:6px"><div class="row" style="gap:6px;flex-wrap:wrap">'+(a?'<span class="pill r">Vetado</span>':'<span class="pill g">Desvetado · puede ingresar</span>')+(n>1&&!(v.limpio&&!isSop())?'<span class="pill w">'+(a?n+"° veto":n+" vetos antes")+'</span>':'')+'</div>'+(named(p)?'<h1 style="font-size:26px">'+esc(p.name)+'</h1>':'')+'</div></div>';
   h+='<div class="body">';
@@ -275,6 +275,62 @@ function estadoFiltro(x){var d=x.devs||[],last=d.reduce(function(a,b){return Mat
   var desp=d.filter(function(v){return v.desplazo})[0];
   return '<span class="fst'+(on?' on':'')+'"><i></i>'+(on?'En línea ahora':last?'Visto '+hace(last):'No ha entrado')+'</span>'+(desp?'<span class="why" style="color:#F5C542">Entró en otro celular ('+esc(desp.detalle||desp.tipo)+') y se cerró la sesión del anterior · '+horaDe(desp.inicio)+'</span>':'')}
 setInterval(function(){if(S.me&&S.me.role==="consulta")render()},60000);
+var AYUDA={
+ list:["Pantalla principal",[
+  ["Cuadrícula de caras","Cada foto es una persona. Arriba sale si está vetada o desvetada y abajo el nombre y desde cuándo. Toque una para abrir la ficha."],
+  ["Mantener oprimido","Deje el dedo sobre una foto para verla en grande con el lugar y el motivo. Al soltar se cierra."],
+  ["Locales","Los botones con logo de arriba filtran por local. Cada uno muestra cuántos vetados tiene. Todos muestra todo."],
+  ["Vetados, Desvetados, Todos","Cambian qué personas se ven en la cuadrícula."],
+  ["Buscar","Escriba un nombre para encontrar a alguien rápido."],
+  ["Nuevo veto","El botón rojo de abajo crea una ficha nueva con foto, lugar, motivo y fechas.","a"],
+  ["Seleccionar","Marque varias caras y desvételas todas de una en todos los locales.","s"],
+  ["Botón de gente","Abre las cuentas de los filtros con sus claves.","as"],
+  ["Historial","El reloj de arriba muestra los últimos cambios."],
+  ["Tres puntos","Al lado de su nombre: cambiar usuario, cambiar contraseña y salir.","as"],
+  ["Tres puntos","Al lado de su nombre: horarios de los filtros y nombres de los locales.","s"]]],
+ detail:["Ficha de la persona",[
+  ["Fotos","Deslice el dedo para pasar las fotos. Toque una para verla en pantalla completa."],
+  ["Poner de principal","Deje la foto que se ve como la primera, la que sale en la cuadrícula.","a"],
+  ["Qué pasó","El lugar del problema con su logo y el motivo."],
+  ["Lo vetó y lo desvetó","Quién hizo el veto o el desveto y en qué local trabaja."],
+  ["Fechas","Desde cuándo está vetado y cuándo se desveta."],
+  ["Vetado en","En qué locales no puede entrar."],
+  ["Compartir","Manda la ficha como imagen por WhatsApp.","a"],
+  ["Editar","Cambia nombre, fotos, motivo, lugar, fechas o locales.","a"],
+  ["Desvetar","Escoja los locales y la fecha (sale la de hoy, se puede poner una anterior).","a"],
+  ["Volver a vetar","Si la persona ya estaba desvetada, se le crea un veto nuevo.","a"],
+  ["Historial de la ficha","Todos los cambios que se le han hecho a esta persona.","s"]]],
+ form:["Nuevo veto",[
+  ["Fotos","Agregue una o varias. Con la estrella escoge la principal y con las flechas cambia el orden."],
+  ["Nombre","Es opcional. Si no se sabe, déjelo vacío."],
+  ["Lugar y motivo","Dónde fue el problema y qué hizo."],
+  ["Locales","En qué locales queda vetado."],
+  ["Fechas","Desde cuándo y hasta cuándo. Sin fecha de desveto queda vetado indefinidamente."]]],
+ accounts:["Cuentas",[
+  ["Lista","Todas las cuentas con su cargo, local y celulares conectados. Toque una para editarla."],
+  ["Crear cuenta","Nombre, usuario, clave, cargo y local."],
+  ["Clave nueva","Dentro de la cuenta: genera otra clave y saca a quien tenía la sesión abierta."],
+  ["Cerrar sesiones","Cierra la cuenta en los celulares donde está abierta."]]],
+ filtros:["Cuentas de filtro",[
+  ["Estado","El puntico verde dice si el filtro tiene la app abierta ahora o cuándo entró por última vez."],
+  ["Ojito","Muestra u oculta la clave."],
+  ["Clave","Genera una clave nueva y saca al que estaba. Úsela cuando cambia el filtro de un local."],
+  ["Apagar hoy","Deja al filtro por fuera hasta las 10 de la mañana del otro día."],
+  ["Permiso","Deja entrar al filtro unas horas aunque el local esté fuera de horario."],
+  ["Otro celular","Cada filtro solo puede estar en un celular. Si entra en otro, se cierra el anterior y sale el aviso aquí."]]],
+ horarios:["Horarios de los filtros",[
+  ["Local","Escoja arriba el local."],
+  ["Días","Prenda los días que abre y ponga la hora de abrir y de cerrar. Si cierra después de medianoche, ponga la hora del día siguiente."],
+  ["Copiar","Pasa este horario a todos los locales."],
+  ["Quitar horario","Ese local queda sin horario y sus filtros entran a cualquier hora."]]],
+ user:["Cambiar usuario",[["Nuevo usuario","Escriba el usuario con el que va a entrar. La contraseña sigue igual."]]],
+ pwd:["Cambiar contraseña",[["Contraseña","Ponga la actual y la nueva dos veces. Se cierra la sesión en sus otros celulares."]]],
+ locales:["Locales",[["Nombres","Cambie nombres, el orden con las flechas, agregue o quite locales."]]]};
+AYUDA.edit=AYUDA.form;AYUDA.accform=AYUDA.accounts;
+function vHelp(){var r=S.me?(S.me.role==="supremo"?"s":S.me.role==="admin"?"a":"c"):"c",A=AYUDA[S.view]||AYUDA.list;
+  var it=A[1].filter(function(x){return !x[2]||x[2].indexOf(r)>=0});
+  return '<div class="overlay"><div class="sheet helps" role="dialog" aria-label="Ayuda"><div class="row between"><b style="font-size:18px">'+esc(A[0])+'</b><button class="iconbtn" data-help="0" aria-label="Cerrar" style="background:var(--chip);color:var(--fg)">'+IC.close+'</button></div>'+
+   it.map(function(x){return '<div class="hitem"><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>'}).join("")+'</div></div>'}
 function vFiltros(){var l=S.filtros;
   var h=header("Cuentas de filtro","list")+'<div class="body" style="gap:14px">';
   if(l===null)return h+'<div class="empty"><div class="spin" style="margin:0 auto 10px"></div>Cargando…</div></div>';
@@ -435,7 +491,7 @@ function render(){
   var zp=V==="detail"&&S.zoom?find(S.id):null;
   if(V==="detail"&&!find(S.id)){S.view="list";return render()}
   var lsel=document.querySelector('.vloc[aria-pressed="true"]');if(lsel){var lc=lsel.parentNode;lc.scrollLeft=lsel.offsetLeft-lc.offsetLeft-lc.clientWidth/2+lsel.offsetWidth/2}
-  document.getElementById("sheet").innerHTML = (S.busy&&S.view!=="start"?'<div class="busy" role="status"><div><span class="spin"></span>'+esc(S.busy)+'</div></div>':"")+(S.menu?vMenu():"")+(S.crop&&S.crop.img?vCrop():(S.share&&V==="detail")?vShare():zp&&zp.photos.length?'<div class="overlay zoomv"><div class="cart">'+zp.photos.map(function(src,k){return '<div class="zs"><img alt="Foto '+(k+1)+' de '+esc(nm(zp))+'" src="'+src+'"></div>'}).join("")+'</div>'+(zp.photos.length>1?'<span class="ctr zc">'+(Math.min(S.photo,zp.photos.length-1)+1)+'/'+zp.photos.length+'</span>':'')+'<button class="iconbtn" data-closeshare="1" aria-label="Cerrar foto" style="position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));background:rgba(255,255,255,.18)">'+IC.close+'</button></div>':"");
+  document.getElementById("sheet").innerHTML = (S.busy&&S.view!=="start"?'<div class="busy" role="status"><div><span class="spin"></span>'+esc(S.busy)+'</div></div>':"")+(S.menu?vMenu():"")+(S.help?vHelp():"")+(S.crop&&S.crop.img?vCrop():(S.share&&V==="detail")?vShare():zp&&zp.photos.length?'<div class="overlay zoomv"><div class="cart">'+zp.photos.map(function(src,k){return '<div class="zs"><img alt="Foto '+(k+1)+' de '+esc(nm(zp))+'" src="'+src+'"></div>'}).join("")+'</div>'+(zp.photos.length>1?'<span class="ctr zc">'+(Math.min(S.photo,zp.photos.length-1)+1)+'/'+zp.photos.length+'</span>':'')+'<button class="iconbtn" data-closeshare="1" aria-label="Cerrar foto" style="position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));background:rgba(255,255,255,.18)">'+IC.close+'</button></div>':"");
   if(S.crop&&S.crop.img)wireCrop();
   placeCar();
   syncGuard();
@@ -485,6 +541,7 @@ document.addEventListener("click",function(e){
   if(d.pick!==undefined){syncForm();S.form.pid=d.pick||null;if(d.pick)S.form.locales=locs(last(find(d.pick))).slice();S.err="";render();window.scrollTo(0,0);if(d.pick)ensurePhotos(find(d.pick));return}
   if(d.delfph){syncForm();S.form.photos.splice(+d.delfph,1);render();return}
   if(d.menu){S.menu=true;render();return}
+  if(d.help){S.help=d.help==="1";render();return}
   if(d.closemenu){S.menu=false;render();return}
   if(d.logout){S.menu=false;Backend.logout();return}
   if(d.pwd){S.menu=false;go("pwd");return}
@@ -665,8 +722,8 @@ document.addEventListener("submit",function(e){
 });
 function applyLayout(){document.getElementById("phone").classList.toggle("pc",window.innerWidth>=900)}
 window.addEventListener("resize",applyLayout);applyLayout();
-document.addEventListener("click",function(e){if(e.target.classList&&e.target.classList.contains("overlay")){S.share=false;S.zoom=false;S.menu=false;render()}});
-document.addEventListener("keydown",function(e){if(e.key==="Escape"&&(S.share||S.zoom||S.menu)){S.share=false;S.zoom=false;S.menu=false;render()}});
+document.addEventListener("click",function(e){if(e.target.classList&&e.target.classList.contains("overlay")){S.share=false;S.zoom=false;S.menu=false;S.help=false;render()}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&(S.share||S.zoom||S.menu)){S.share=false;S.zoom=false;S.menu=false;S.help=false;render()}});
 
 /* ===================== Conexión con la base de datos ===================== */
 S.mine={};S.booting=true;S.setup=false;
