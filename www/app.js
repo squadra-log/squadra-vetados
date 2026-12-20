@@ -275,7 +275,7 @@ var AYUDA={
  detail:["Ficha de la persona",[
   ["Fotos","Deslice el dedo para pasar las fotos. Toque una para verla en pantalla completa."],
   ["Poner de principal","Deje la foto que se ve como la primera, la que sale en la cuadrícula.","a"],
-  ["Está en cuadra","Avise a todos que esta persona está afuera. Puede tomarle una foto de cómo está y escribir la ropa o con quién anda. Se fue quita el aviso."],
+  ["Está en cuadra","Avise a todos que esta persona está afuera. Puede tomarle una foto de cómo está y escribir la ropa o con quién anda. Con la X se quita el aviso, por ejemplo si era otra persona."],
   ["Fotos nuevas por revisar","Las fotos de los avisos de cuadra no quedan en la ficha hasta que usted las deje.","s"],
   ["Qué pasó","El lugar del problema con su logo y el motivo."],
   ["Lo vetó y lo desvetó","Quién hizo el veto o el desveto y en qué local trabaja."],
@@ -340,11 +340,10 @@ function franjaCuadra(){var by={};(S.cuadra||[]).forEach(function(x){if(!find(x.
     return '<div class="cqc"><div class="cqi">'+(fotos.length?'<div class="cart mini">'+fotos.map(function(f){return '<button class="cqsl" data-open="'+p.id+'" style="background-image:url('+f+')" aria-label="Abrir ficha"></button>'}).join("")+'</div>'+(fotos.length>1?'<span class="cqcnt">'+fotos.length+'</span>':''):'<button class="cqsl" data-open="'+p.id+'" style="background:'+p.color+'"></button>')+'</div>'+
      '<button class="cqt" data-open="'+p.id+'">'+(named(p)?'<b>'+esc(p.name)+'</b>':'')+'<span>'+horaDe(x.cuando)+(x.nota?' · '+esc(x.nota):'')+'</span></button></div>'}).join("")+'</div></div>'}
 function cuadraCard(p){var l=cuadraDe(p.id),me=S.me||{};
-  var h='<button class="btn cqbtn" data-cq="'+p.id+'">'+IC.pin+'Está en cuadra</button>';
-  if(!l.length)return h;
-  return h+'<div class="card cqcard"><span class="lbl cql"><span class="cqd"></span>En cuadra hoy</span>'+l.map(function(x){
+  if(!l.length)return '<button class="btn cqbtn" data-cq="'+p.id+'">'+IC.pin+'Está en cuadra</button>';
+  return '<div class="card cqcard"><span class="lbl cql"><span class="cqd"></span>En cuadra hoy</span>'+l.map(function(x){
     return '<div class="cqr">'+(x.foto?'<button class="cqf" data-cqzoom="'+x.id+'" style="background-image:url('+x.foto+')" aria-label="Ver foto"></button>':'')+'<span style="flex:1;display:flex;flex-direction:column;gap:3px;min-width:0">'+(x.nota?'<span style="line-height:1.4">'+esc(x.nota)+'</span>':'')+'<span class="tsub">'+horaDe(x.cuando)+(x.nombre?' · '+esc(x.nombre):'')+'</span></span>'+
-     (x.por===me.uid||me.role!=="consulta"?'<button class="cqgo" data-cqdel="'+x.id+'">'+IC.check+'Se fue</button>':'')+'</div>'}).join("")+'</div>'}
+     (x.por===me.uid||me.role!=="consulta"?'<button class="cqx" data-cqdel="'+x.id+'" aria-label="Quitar aviso">'+IC.close+'</button>':'')+'</div>'}).join("")+'</div>'}
 function pendientes(p){if(!isSop())return "";var l=S.pend&&S.pend[p.id];if(!l||!l.length)return "";
   return '<div class="card pend"><span class="lbl">Fotos nuevas por revisar</span><div class="pendl">'+l.map(function(x){return '<div class="pendi"><span class="pimg2" style="background-image:url('+x.foto+')"></span><span class="tsub">'+esc(x.nombre||"")+' · '+fmt(new Date(x.cuando-5*3600e3).toISOString().slice(0,10))+'</span><div class="pendb"><button class="btn green" data-pok="'+x.id+'">'+IC.check+'Dejarla</button><button class="btn" data-pno="'+x.id+'">'+IC.close+'Quitar</button></div></div>'}).join("")+'</div></div>'}
 function loadPend(pid){if(!isSop()||!pid||!Backend.cuadraPendientes)return;S.pend=S.pend||{};Backend.cuadraPendientes(pid).then(function(l){S.pend[pid]=l;render()},function(){})}
