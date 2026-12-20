@@ -104,6 +104,10 @@ var IC={
  star:'<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>',
  more:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>',
  refresh:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.9-3.9L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14.9 3.9L20 15"/><path d="M20 20v-5h-5"/></svg>',
+ crop:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>',
+ sun:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+ flip:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M9 7 4 17h5z"/><path d="m15 7 5 10h-5z"/></svg>',
+ bell:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>',
  store:'<svg aria-hidden="true" width="55%" height="55%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 4.5 4h15L21 9.5"/><path d="M3 9.5a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/><path d="M10 20v-5h4v5"/></svg>',
  prev:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
  next:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
@@ -196,7 +200,7 @@ function vDetail(){
   if(admin)h+='<div class="acts">'+(a?'<button class="btn" data-share="1" style="background:#25D366;color:#063A1C">'+IC.share+'Compartir</button>':'')+'<button class="btn navy" data-edit="1">'+IC.pencil+'Editar</button></div>';
   if(a){
     var dd=days(v.desde,TODAY);
-    h+=cuadraCard(p)+quePaso(v)+vetadoPor(p);
+    h+=cuadraCard(p)+pendientes(p)+quePaso(v)+vetadoPor(p);
     h+='<div class="two"><div class="card"><span class="tsub">Fecha de veto</span><span class="big">'+fmt(v.desde)+'</span><span class="tsub">'+(dd===0?"hoy":"lleva "+span(dd)+" de veto")+'</span></div>'+
       (v.hasta?'<div class="card ok"><span class="tsub" style="color:inherit">Se desveta el</span><span class="big">'+fmt(v.hasta)+'</span><span class="tsub" style="color:inherit">faltan '+span(days(TODAY,v.hasta))+'</span></div>':'<div class="card dashed"><span class="tsub">Fecha de desveto</span><span class="big" style="color:var(--muted)">Sin definir</span></div>')+'</div>';
     h+='<div class="card"><span class="lbl">Vetado en</span>'+locRow(v)+partText(v).map(function(t){return '<span class="tsub" style="color:var(--greentext);font-weight:600">'+esc(t)+'</span>'}).join("")+'</div>';
@@ -250,7 +254,7 @@ function estadoFiltro(x){var d=x.devs||[],last=d.reduce(function(a,b){return Mat
 var AYUDA={
  list:["Pantalla principal",[
   ["Cuadrícula de caras","Cada foto es una persona. Arriba sale si está vetada o desvetada y abajo el nombre y desde cuándo. Toque una para abrir la ficha."],
-  ["Están en cuadra","Arriba salen los vetados que alguien vio afuera hoy, con la hora y la foto de cómo están. Se borra sola a las 6 a. m."],
+  ["Están en cuadra","Arriba salen los vetados que alguien vio afuera hoy, con la hora y las fotos (deslice para verlas). Se borra sola a las 6 a. m."],
   ["Mantener oprimido","Deje el dedo sobre una foto para verla en grande con el lugar y el motivo. Al soltar se cierra."],
   ["Locales","Los botones con logo de arriba filtran por local. Cada uno muestra cuántos vetados tiene. Todos muestra todo."],
   ["Vetados, Desvetados, Todos","Cambian qué personas se ven en la cuadrícula."],
@@ -264,14 +268,15 @@ var AYUDA={
   ["Tres puntos","Al lado de su nombre: nombres de los locales, cambiar usuario, cambiar contraseña y salir.","s"],
   ["Tres puntos","Al lado de su nombre: salir de la cuenta. La clave solo la cambia su coordinador.","c"],
   ["Avisos","Le llega una notificación al celular cuando vetan a alguien.","","n"],
-  ["Avisos","La página avisa cuando vetan a alguien solo si está abierta y el navegador lo permite.","","w"],
+  ["Avisos","Active las notificaciones en los tres puntos. Avisan de vetos nuevos mientras la página esté abierta, aunque esté en otra pestaña. En iPhone primero agregue la página a la pantalla de inicio.","","w"],
   ["Instalar","En Android puede descargar la app desde la pantalla de entrada. En iPhone, en Safari toque Compartir y luego Agregar a inicio.","","w"],
   ["Actualizaciones","La app se actualiza sola: si sale algo nuevo, ciérrela y ábrala otra vez.","","n"],
   ["Actualizaciones","Si algo se ve viejo, recargue la página.","","w"]]],
  detail:["Ficha de la persona",[
   ["Fotos","Deslice el dedo para pasar las fotos. Toque una para verla en pantalla completa."],
   ["Poner de principal","Deje la foto que se ve como la primera, la que sale en la cuadrícula.","a"],
-  ["Está en cuadra","Avise a todos que esta persona está afuera. Puede poner una foto de cómo está y describir la ropa o con quién anda. Ya se fue quita el aviso."],
+  ["Está en cuadra","Avise a todos que esta persona está afuera. Puede tomarle una foto de cómo está y escribir la ropa o con quién anda. Se fue quita el aviso."],
+  ["Fotos nuevas por revisar","Las fotos de los avisos de cuadra no quedan en la ficha hasta que usted las deje.","s"],
   ["Qué pasó","El lugar del problema con su logo y el motivo."],
   ["Lo vetó y lo desvetó","Quién hizo el veto o el desveto y en qué local trabaja."],
   ["Fechas","Desde cuándo está vetado y cuándo se desveta."],
@@ -283,7 +288,7 @@ var AYUDA={
   ["Volver a vetar","Si la persona ya estaba desvetada, se le crea un veto nuevo.","a"],
   ["Historial de la ficha","Todos los cambios que se le han hecho a esta persona.","s"]]],
  form:["Nuevo veto",[
-  ["Fotos","Agregue una o varias. Con la estrella escoge la principal y con las flechas cambia el orden."],
+  ["Fotos","Agregue una o varias. Al subirla puede recortar, hacer zoom con dos dedos, girar, poner en espejo y ajustar brillo, contraste, color y calidez. Con la estrella escoge la principal y con las flechas cambia el orden."],
   ["Nombre","Es opcional. Si no se sabe, déjelo vacío."],
   ["Lugar y motivo","Dónde fue el problema y qué hizo."],
   ["Locales","En qué locales queda vetado."],
@@ -328,22 +333,25 @@ function vUser(){return header("Cambiar usuario","list","Cancelar")+'<form class
   '<label class="field" for="nuser">Nuevo usuario<input id="nuser" type="text" autocapitalize="none" autocomplete="username" placeholder="Ej. solar"></label>'+
   (S.err?'<p class="err">'+esc(S.err)+'</p>':'')+'<button class="btn navy" type="submit">Guardar</button></form>'}
 function cuadraDe(pid){return (S.cuadra||[]).filter(function(x){return x.pid===pid}).sort(function(a,b){return b.cuando-a.cuando})}
-function franjaCuadra(){var by={};(S.cuadra||[]).forEach(function(x){if(!find(x.pid))return;if(!by[x.pid]||by[x.pid].cuando<x.cuando)by[x.pid]=x});
-  var l=Object.keys(by).map(function(k){return by[k]}).sort(function(a,b){return b.cuando-a.cuando});if(!l.length)return "";
-  return '<div class="cq"><div class="cqh"><span class="cqd"></span><b>Están en cuadra</b><span class="cqn">'+l.length+'</span><span class="tsub" style="margin-left:auto">Hoy</span></div><div class="cqs">'+l.map(function(x){var p=find(x.pid),src=x.foto||p.thumb;
-    return '<button class="cqc" data-open="'+p.id+'"><span class="cqi" style="'+(src?'background-image:url('+src+')':'background:'+p.color)+'">'+(x.lugar?lgo(x.lugar,lugarNom(x.lugar),"xs"):'')+'</span><span class="cqt">'+(named(p)?'<b>'+esc(p.name)+'</b>':'')+'<span>'+horaDe(x.cuando)+(x.nota?' · '+esc(x.nota):'')+'</span></span></button>'}).join("")+'</div></div>'}
+function franjaCuadra(){var by={};(S.cuadra||[]).forEach(function(x){if(!find(x.pid))return;(by[x.pid]=by[x.pid]||[]).push(x)});
+  var l=Object.keys(by).map(function(k){var r=by[k].sort(function(a,b){return b.cuando-a.cuando});return {p:find(k),r:r}}).sort(function(a,b){return b.r[0].cuando-a.r[0].cuando});if(!l.length)return "";
+  return '<div class="cq"><div class="cqh"><span class="cqd"></span><b>Están en cuadra</b><span class="cqn">'+l.length+'</span></div><div class="cqs">'+l.map(function(o){var p=o.p,x=o.r[0];
+    var fotos=o.r.filter(function(y){return y.foto}).map(function(y){return y.foto}).concat(p.photos.length?p.photos:p.thumb?[p.thumb]:[]);
+    return '<div class="cqc"><div class="cqi">'+(fotos.length?'<div class="cart mini">'+fotos.map(function(f){return '<button class="cqsl" data-open="'+p.id+'" style="background-image:url('+f+')" aria-label="Abrir ficha"></button>'}).join("")+'</div>'+(fotos.length>1?'<span class="cqcnt">'+fotos.length+'</span>':''):'<button class="cqsl" data-open="'+p.id+'" style="background:'+p.color+'"></button>')+'</div>'+
+     '<button class="cqt" data-open="'+p.id+'">'+(named(p)?'<b>'+esc(p.name)+'</b>':'')+'<span>'+horaDe(x.cuando)+(x.nota?' · '+esc(x.nota):'')+'</span></button></div>'}).join("")+'</div></div>'}
 function cuadraCard(p){var l=cuadraDe(p.id),me=S.me||{};
   var h='<button class="btn cqbtn" data-cq="'+p.id+'">'+IC.pin+'Está en cuadra</button>';
   if(!l.length)return h;
-  return h+'<div class="card cqcard"><span class="lbl" style="color:#FCA5A5">En cuadra hoy</span>'+l.map(function(x){
-    return '<div class="cqr">'+(x.foto?'<button class="cqf" data-cqzoom="'+x.id+'" style="background-image:url('+x.foto+')" aria-label="Ver foto"></button>':'')+'<span style="flex:1;display:flex;flex-direction:column;gap:2px;min-width:0">'+(x.nota?'<span style="line-height:1.4">'+esc(x.nota)+'</span>':'')+'<span class="tsub">'+horaDe(x.cuando)+(x.lugar?' · '+esc(lugarNom(x.lugar)):'')+(x.nombre?' · avisó '+esc(x.nombre):'')+'</span></span>'+
-     (x.por===me.uid||me.role!=="consulta"?'<button class="lnk" data-cqdel="'+x.id+'">Ya se fue</button>':'')+'</div>'}).join("")+'</div>'}
-function vCq(){var C=S.cq;return '<div class="overlay"><div class="sheet" role="dialog" aria-label="Avisar que está en cuadra"><div class="row between"><b style="font-size:18px">Avisar que está en cuadra</b><button class="iconbtn" data-cqclose="1" aria-label="Cerrar" style="background:var(--chip);color:var(--fg)">'+IC.close+'</button></div>'+
-  '<span class="tsub">Les sale arriba a todos hasta las 6 a. m. Foto y descripción son opcionales.</span>'+
-  '<label class="cqup" for="cqf">'+(C.foto?'<span class="cqprev" style="background-image:url('+C.foto+')"></span><span>Cambiar foto</span>':IC.cam+'<span>Foto de cómo está ahora</span>')+'<input id="cqf" type="file" accept="image/*" capture="environment" hidden></label>'+
-  '<label class="field" for="cqn">Cómo está <span class="opt">(opcional)</span><textarea id="cqn" rows="2" placeholder="Ej. camisa roja, con dos amigos, en la esquina">'+esc(C.nota)+'</textarea></label>'+
-  '<div class="field"><span>Dónde</span><div class="chips">'+LOCALES.map(function(o){return '<button type="button" class="chipb lc" data-cqloc="'+o.k+'" aria-pressed="'+(C.lugar===o.k)+'">'+lgo(o.k,o.t)+esc(o.t)+'</button>'}).join("")+'</div></div>'+
-  '<button class="btn red" data-cqsend="1">'+IC.pin+'Avisar a todos</button></div></div>'}
+  return h+'<div class="card cqcard"><span class="lbl cql"><span class="cqd"></span>En cuadra hoy</span>'+l.map(function(x){
+    return '<div class="cqr">'+(x.foto?'<button class="cqf" data-cqzoom="'+x.id+'" style="background-image:url('+x.foto+')" aria-label="Ver foto"></button>':'')+'<span style="flex:1;display:flex;flex-direction:column;gap:3px;min-width:0">'+(x.nota?'<span style="line-height:1.4">'+esc(x.nota)+'</span>':'')+'<span class="tsub">'+horaDe(x.cuando)+(x.nombre?' · '+esc(x.nombre):'')+'</span></span>'+
+     (x.por===me.uid||me.role!=="consulta"?'<button class="cqgo" data-cqdel="'+x.id+'">'+IC.check+'Se fue</button>':'')+'</div>'}).join("")+'</div>'}
+function pendientes(p){if(!isSop())return "";var l=S.pend&&S.pend[p.id];if(!l||!l.length)return "";
+  return '<div class="card pend"><span class="lbl">Fotos nuevas por revisar</span><div class="pendl">'+l.map(function(x){return '<div class="pendi"><span class="pimg2" style="background-image:url('+x.foto+')"></span><span class="tsub">'+esc(x.nombre||"")+' · '+fmt(new Date(x.cuando-5*3600e3).toISOString().slice(0,10))+'</span><div class="pendb"><button class="btn green" data-pok="'+x.id+'">'+IC.check+'Dejarla</button><button class="btn" data-pno="'+x.id+'">'+IC.close+'Quitar</button></div></div>'}).join("")+'</div></div>'}
+function loadPend(pid){if(!isSop()||!pid||!Backend.cuadraPendientes)return;S.pend=S.pend||{};Backend.cuadraPendientes(pid).then(function(l){S.pend[pid]=l;render()},function(){})}
+function vCq(){var C=S.cq;return '<div class="overlay"><div class="sheet cqsheet" role="dialog" aria-label="Está en cuadra"><div class="row between"><b style="font-size:19px">Está en cuadra</b><button class="iconbtn" data-cqclose="1" aria-label="Cerrar" style="background:var(--chip);color:var(--fg)">'+IC.close+'</button></div>'+
+  '<label class="cqup'+(C.foto?' on':'')+'" for="cqf">'+(C.foto?'<span class="cqprev" style="background-image:url('+C.foto+')"></span><span style="display:flex;flex-direction:column;gap:2px"><b>Foto lista</b><span class="tsub">Tocar para cambiarla</span></span>':'<span class="cqcam">'+IC.cam+'</span><span style="display:flex;flex-direction:column;gap:2px"><b>Tomar foto</b><span class="tsub">Cómo está ahora</span></span>')+'<input id="cqf" type="file" accept="image/*" hidden></label>'+
+  '<textarea id="cqn" class="cqta" rows="2" placeholder="Ropa, con quién anda, dónde está…">'+esc(C.nota)+'</textarea>'+
+  '<button class="btn red" data-cqsend="1">'+IC.pin+'Avisar</button></div></div>'}
 function quePaso(v){
   return '<div class="card qp"><span class="lbl">Qué pasó</span>'+
    (v.lugar?'<div class="qpl">'+lgo(lugarKey(v.lugar),v.lugar,"md")+'<span style="display:flex;flex-direction:column;gap:1px"><span class="tsub">Lugar del problema</span><b>'+esc(v.lugar)+'</b></span></div>':'<div class="qpl"><span class="lgo md gen" style="background:var(--chip);color:var(--muted)">'+IC.pin+'</span><span style="display:flex;flex-direction:column;gap:1px"><span class="tsub">Lugar del problema</span><b style="color:var(--muted)">Sin definir</b></span></div>')+
@@ -354,17 +362,18 @@ function locRow(v){var l=locs(v);
 function carousel(p,ph,i,admin){
   if(!ph.length)return '<div class="post"><div class="hero" style="background:'+p.color+';color:#fff">'+faceTxt(p)+'<span class="ctr">Sin fotos</span></div>'+(admin?addPh():'')+'</div>';
   var many=ph.length>1,loading=!p.photos.length;
-  return '<div class="post"><div class="cart" data-cart="1">'+ph.map(function(src,k){return '<button class="slide" data-zoom="1" aria-label="Ver foto '+(k+1)+' en grande" style="background-image:url('+src+')"></button>'}).join("")+'</div>'+
+  return '<div class="post"><div class="cart" data-cart="1">'+ph.map(function(src,k){return '<button class="slide" data-zoom="1" aria-label="Ver foto '+(k+1)+' en grande" style="background-image:url('+src+')">'+(k===0&&many&&!loading?'<span class="mainb">Principal</span>':'')+'</button>'}).join("")+'</div>'+
    (loading&&p.nFotos>1?'<span class="ctr">Cargando fotos…</span>':many?'<span class="ctr">'+(i+1)+'/'+ph.length+'</span>':'')+
    (many?'<button class="nav l" data-step="-1" aria-label="Foto anterior">'+IC.prev+'</button><button class="nav r" data-step="1" aria-label="Foto siguiente">'+IC.next+'</button>':'')+
-   (admin?addPh()+(i>0&&!loading?'<button class="mkmain" data-mkmain="'+i+'">'+IC.star+'Poner de principal</button>':''):'')+(i===0&&many&&!loading?'<span class="mainb">Principal</span>':'')+'</div>'+
+   (admin?addPh()+(many&&!loading?'<button class="mkmain" data-mkmain="'+i+'"'+(i===0?' hidden':'')+'>'+IC.star+'Poner de principal</button>':''):'')+'</div>'+
    (many?'<div class="dots">'+ph.map(function(_,k){return '<button class="dot" data-photo="'+k+'" aria-label="Foto '+(k+1)+'" aria-current="'+(k===i)+'"></button>'}).join("")+'</div>':'')}
 function addPh(){return '<label class="addph" for="addph">'+IC.plus+'Foto<input id="addph" type="file" accept="image/*" multiple hidden></label>'}
 function syncCar(el){if(!el||!el.clientWidth)return;var n=el.children.length,k=Math.max(0,Math.min(n-1,Math.round(el.scrollLeft/el.clientWidth)));if(k===S.photo)return;S.photo=k;
   document.querySelectorAll(".ctr").forEach(function(c){if(/\//.test(c.textContent))c.textContent=(k+1)+"/"+n});
-  document.querySelectorAll(".dot").forEach(function(d,j){d.setAttribute("aria-current",j===k)})}
-function placeCar(){document.querySelectorAll(".cart").forEach(function(el){var x=S.photo*el.clientWidth;if(Math.abs(el.scrollLeft-x)>2)el.scrollTo({left:x,behavior:"instant"})})}
-document.addEventListener("scroll",function(e){var t=e.target;if(t&&t.classList&&t.classList.contains("cart"))syncCar(t)},true);
+  document.querySelectorAll(".dot").forEach(function(d,j){d.setAttribute("aria-current",j===k)});
+  var mm=document.querySelector(".mkmain");if(mm){mm.dataset.mkmain=k;mm.hidden=k===0}}
+function placeCar(){document.querySelectorAll(".cart:not(.mini)").forEach(function(el){var x=S.photo*el.clientWidth;if(Math.abs(el.scrollLeft-x)>2)el.scrollTo({left:x,behavior:"instant"})})}
+document.addEventListener("scroll",function(e){var t=e.target;if(t&&t.classList&&t.classList.contains("cart")&&!t.classList.contains("mini"))syncCar(t)},true);
 function photoBox(list,delAttr,inputId,note,mv){
   var n=list.filter(function(o){return o.del}).length;
   return '<div class="pbox"><div class="pbh"><span>Fotos</span><span class="req">Mínimo una</span></div><div class="pgrid">'+list.map(function(o,k){var first=k===0;
@@ -497,30 +506,46 @@ function readPhotos(files,cb){
   var out=[],list=Array.prototype.slice.call(files||[]),left=list.length;if(!left)return cb(out);
   list.forEach(function(file,idx){var r=new FileReader();r.onload=function(){var img=new Image();img.onload=function(){var m=1600,s=Math.min(1,m/Math.max(img.width,img.height));var c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);out[idx]=c.toDataURL("image/jpeg",0.9);if(--left===0)cb(out.filter(Boolean))};img.onerror=function(){if(--left===0)cb(out.filter(Boolean))};img.src=r.result};r.readAsDataURL(file)});
 }
-var CS=640;
+var CW=720,CH=900;
 function startCrop(list,target){if(!list.length)return;S.crop={queue:list,target:target,total:list.length};nextCrop()}
 function nextCrop(){var C=S.crop;if(!C||!C.queue.length){S.crop=null;render();return}
-  var img=new Image();img.onload=function(){C.img=img;C.zoom=1;C.x=0;C.y=0;C.rot=0;render()};img.src=C.queue[0]}
+  var img=new Image();img.onload=function(){C.img=img;C.zoom=1;C.x=0;C.y=0;C.rot=0;C.flip=false;C.br=C.co=C.sa=C.ca=0;C.tab="c";render()};img.src=C.queue[0]}
+var AJ=[["br","Brillo"],["co","Contraste"],["sa","Color"],["ca","Calidez"]];
 function vCrop(){var C=S.crop,n=C.total-C.queue.length+1;
-  return '<div class="overlay" style="align-items:center;background:rgba(3,10,20,.94)"><div class="sheet cropbox" role="dialog" aria-label="Recortar foto">'+
-   '<div class="row between"><b style="font-size:16px">Recortar foto'+(C.total>1?' '+n+' de '+C.total:'')+'</b><button type="button" class="iconbtn" data-cropcancel="1" aria-label="Cancelar" style="background:var(--chip);color:var(--fg)">'+IC.close+'</button></div>'+
-   '<canvas id="cc" width="'+CS+'" height="'+CS+'" aria-label="Arrastre para mover la foto"></canvas>'+
-   '<div class="row" style="gap:10px"><label for="cz" style="font-size:13px;font-weight:600">Zoom</label><input id="cz" type="range" min="1" max="4" step="0.01" value="'+C.zoom+'" style="flex:1"><button type="button" class="iconbtn" data-croprot="1" aria-label="Girar foto" style="background:var(--chip);color:var(--fg)">'+IC.rot+'</button></div>'+
-   '<button type="button" class="btn navy" data-cropok="1">Usar esta foto</button>'+
-   (C.total>1?'<button type="button" class="btn" data-cropskip="1" style="background:var(--chip);color:var(--fg);height:46px;font-size:15px">Saltar esta foto</button>':'')+
-  '</div></div>'}
+  return '<div class="overlay ed" role="dialog" aria-label="Editar foto"><div class="edtop"><button type="button" class="edx" data-cropcancel="1">Cancelar</button><b>'+(C.total>1?'Foto '+n+' de '+C.total:'Editar foto')+'</b><button type="button" class="edok" data-cropok="1">Listo</button></div>'+
+   '<div class="edstage"><canvas id="cc" width="'+CW+'" height="'+CH+'" aria-label="Mueva la foto con el dedo; con dos dedos hace zoom"></canvas><span class="edgrid"></span></div>'+
+   '<div class="edtabs"><button type="button" data-edtab="c" aria-pressed="'+(C.tab!=="a")+'">'+IC.crop+'Recortar</button><button type="button" data-edtab="a" aria-pressed="'+(C.tab==="a")+'">'+IC.sun+'Ajustes</button></div>'+
+   (C.tab==="a"?'<div class="edpanel">'+AJ.map(function(x){return '<label class="edsl"><span>'+x[1]+'</span><input type="range" min="-100" max="100" step="1" value="'+(C[x[0]]||0)+'" data-aj="'+x[0]+'"><b id="v'+x[0]+'">'+(C[x[0]]||0)+'</b></label>'}).join("")+'<button type="button" class="edreset" data-ajreset="1">Quitar ajustes</button></div>':
+   '<div class="edpanel"><label class="edsl"><span>Zoom</span><input id="cz" type="range" min="1" max="5" step="0.01" value="'+C.zoom+'"></label><div class="edtools"><button type="button" data-croprot="1">'+IC.rot+'<span>Girar</span></button><button type="button" data-cropflip="1">'+IC.flip+'<span>Espejo</span></button><button type="button" data-cropfit="1">'+IC.refresh+'<span>Volver al inicio</span></button></div></div>')+
+   (C.total>1?'<button type="button" class="edskip" data-cropskip="1">Saltar esta foto</button>':'')+'</div>'}
+function ajFiltro(C){var f=[];if(C.br)f.push("brightness("+(1+C.br/200)+")");if(C.co)f.push("contrast("+(1+C.co/150)+")");if(C.sa)f.push("saturate("+(1+C.sa/100)+")");if(C.ca)f.push("sepia("+Math.max(0,C.ca)/250+") hue-rotate("+(C.ca<0?-C.ca/8:0)+"deg)");return f.join(" ")}
 function drawCrop(){var C=S.crop,cv=document.getElementById("cc");if(!C||!cv||!C.img)return;var g=cv.getContext("2d"),w=C.img.width,h=C.img.height,r=C.rot%2;
-  var base=Math.max(CS/(r?h:w),CS/(r?w:h)),sc=base*C.zoom;
-  var mx=Math.max(0,((r?h:w)*sc-CS)/2),my=Math.max(0,((r?w:h)*sc-CS)/2);C.x=Math.max(-mx,Math.min(mx,C.x));C.y=Math.max(-my,Math.min(my,C.y));
-  g.save();g.fillStyle="#000";g.fillRect(0,0,CS,CS);g.translate(CS/2+C.x,CS/2+C.y);g.rotate(C.rot*Math.PI/2);g.scale(sc,sc);g.drawImage(C.img,-w/2,-h/2);g.restore()}
-function wireCrop(){var cv=document.getElementById("cc");if(!cv)return;drawCrop();var drag=null;
-  cv.addEventListener("pointerdown",function(e){drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
-  cv.addEventListener("pointermove",function(e){if(!drag)return;var k=CS/cv.clientWidth;S.crop.x+=(e.clientX-drag.x)*k;S.crop.y+=(e.clientY-drag.y)*k;drag={x:e.clientX,y:e.clientY};drawCrop()});
-  cv.addEventListener("pointerup",function(){drag=null});cv.addEventListener("pointercancel",function(){drag=null});
-  cv.addEventListener("wheel",function(e){e.preventDefault();S.crop.zoom=Math.max(1,Math.min(4,S.crop.zoom*(e.deltaY<0?1.08:0.93)));document.getElementById("cz").value=S.crop.zoom;drawCrop()},{passive:false});
-  document.getElementById("cz").addEventListener("input",function(e){S.crop.zoom=+e.target.value;drawCrop()})}
-function finishCrop(use){var C=S.crop;if(use){var src=document.getElementById("cc").toDataURL("image/jpeg",0.88);
-  if(C.target==="form")S.form.photos.push(src);else if(C.target==="edit"){S.edit.photos.push(src);S.edit.ids.push(null)}else{addDetailPhoto(src)}}
+  var base=Math.max(CW/(r?h:w),CH/(r?w:h)),sc=base*C.zoom;
+  var mx=Math.max(0,((r?h:w)*sc-CW)/2),my=Math.max(0,((r?w:h)*sc-CH)/2);C.x=Math.max(-mx,Math.min(mx,C.x));C.y=Math.max(-my,Math.min(my,C.y));
+  g.save();g.fillStyle="#000";g.fillRect(0,0,CW,CH);g.translate(CW/2+C.x,CH/2+C.y);g.rotate(C.rot*Math.PI/2);g.scale(sc*(C.flip?-1:1),sc);g.drawImage(C.img,-w/2,-h/2);g.restore();
+  cv.style.filter=ajFiltro(C)}
+function wireCrop(){var cv=document.getElementById("cc");if(!cv)return;drawCrop();var pts={},last=null,pinch=null;
+  function two(){var k=Object.keys(pts);return k.length>=2?[pts[k[0]],pts[k[1]]]:null}
+  cv.addEventListener("pointerdown",function(e){pts[e.pointerId]={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);last={x:e.clientX,y:e.clientY};var t=two();if(t)pinch={d:Math.hypot(t[0].x-t[1].x,t[0].y-t[1].y),z:S.crop.zoom}});
+  cv.addEventListener("pointermove",function(e){if(!pts[e.pointerId])return;pts[e.pointerId]={x:e.clientX,y:e.clientY};var t=two(),k=CW/cv.clientWidth;
+    if(t&&pinch){S.crop.zoom=Math.max(1,Math.min(5,pinch.z*Math.hypot(t[0].x-t[1].x,t[0].y-t[1].y)/pinch.d));var z=document.getElementById("cz");if(z)z.value=S.crop.zoom}
+    else if(last){S.crop.x+=(e.clientX-last.x)*k;S.crop.y+=(e.clientY-last.y)*k}
+    last={x:e.clientX,y:e.clientY};drawCrop()});
+  function up(e){delete pts[e.pointerId];pinch=null;var k=Object.keys(pts);last=k.length?pts[k[0]]:null}
+  cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+  cv.addEventListener("dblclick",function(){S.crop.zoom=S.crop.zoom>1.2?1:2;drawCrop();var z=document.getElementById("cz");if(z)z.value=S.crop.zoom});
+  cv.addEventListener("wheel",function(e){e.preventDefault();S.crop.zoom=Math.max(1,Math.min(5,S.crop.zoom*(e.deltaY<0?1.08:0.93)));var z=document.getElementById("cz");if(z)z.value=S.crop.zoom;drawCrop()},{passive:false});
+  var z=document.getElementById("cz");if(z)z.addEventListener("input",function(e){S.crop.zoom=+e.target.value;drawCrop()});
+  document.querySelectorAll("[data-aj]").forEach(function(r){r.addEventListener("input",function(){S.crop[r.dataset.aj]=+r.value;document.getElementById("v"+r.dataset.aj).textContent=r.value;drawCrop()})})}
+/* Ajustes aplicados a los píxeles al guardar (Safari no soporta ctx.filter) */
+function aplicarAj(cv,C){if(!C.br&&!C.co&&!C.sa&&!C.ca)return;var g=cv.getContext("2d"),im=g.getImageData(0,0,cv.width,cv.height),d=im.data;
+  var b=C.br*1.28,c=1+C.co/150,sa=1+C.sa/100,wr=C.ca*0.35,wb=-C.ca*0.35;
+  for(var i=0;i<d.length;i+=4){var r=d[i],gg=d[i+1],bb=d[i+2],l=0.299*r+0.587*gg+0.114*bb;
+    r=l+(r-l)*sa;gg=l+(gg-l)*sa;bb=l+(bb-l)*sa;r=(r-128)*c+128+b+wr;gg=(gg-128)*c+128+b;bb=(bb-128)*c+128+b+wb;
+    d[i]=r<0?0:r>255?255:r;d[i+1]=gg<0?0:gg>255?255:gg;d[i+2]=bb<0?0:bb>255?255:bb}
+  g.putImageData(im,0,0)}
+function finishCrop(use){var C=S.crop;if(use){var cv=document.getElementById("cc");aplicarAj(cv,C);var src=cv.toDataURL("image/jpeg",0.88);
+  if(C.target==="form")S.form.photos.push(src);else if(C.target==="edit"){S.edit.photos.push(src);S.edit.ids.push(null)}else if(C.target==="cq"){if(S.cq)S.cq.foto=src}else{addDetailPhoto(src)}}
   C.queue.shift();nextCrop()}
 
 document.addEventListener("click",function(e){
@@ -530,17 +555,23 @@ document.addEventListener("click",function(e){
   if(d.cropskip){finishCrop(false);return}
   if(d.cropcancel){S.crop=null;render();return}
   if(d.croprot){S.crop.rot=(S.crop.rot+1)%4;S.crop.x=0;S.crop.y=0;drawCrop();return}
+  if(d.cropflip){S.crop.flip=!S.crop.flip;drawCrop();return}
+  if(d.cropfit){var C2=S.crop;C2.zoom=1;C2.x=0;C2.y=0;C2.rot=0;C2.flip=false;render();return}
+  if(d.edtab){S.crop.tab=d.edtab;render();return}
+  if(d.ajreset){var C3=S.crop;C3.br=C3.co=C3.sa=C3.ca=0;render();return}
   if(d.pick!==undefined){syncForm();S.form.pid=d.pick||null;if(d.pick)S.form.locales=locs(last(find(d.pick))).slice();S.err="";render();window.scrollTo(0,0);if(d.pick)ensurePhotos(find(d.pick));return}
   if(d.delfph){syncForm();S.form.photos.splice(+d.delfph,1);render();return}
   if(d.menu){S.menu=true;render();return}
-  if(d.cq){S.cq={pid:d.cq,foto:"",nota:"",lugar:(S.me&&S.me.lugar&&S.me.lugar!=="todos"?S.me.lugar:"")};render();return}
+  if(d.cq){S.cq={pid:d.cq,foto:"",nota:""};render();return}
   if(d.cqclose){S.cq=null;render();return}
-  if(d.cqloc){S.cq.nota=(document.getElementById("cqn")||{}).value||"";S.cq.lugar=S.cq.lugar===d.cqloc?"":d.cqloc;render();return}
   if(d.cqsend){var C=S.cq;C.nota=((document.getElementById("cqn")||{}).value||"").trim().slice(0,200);S.cq=null;
-    save("Avisando…",Backend.addCuadra({pid:C.pid,dia:diaCuadra(),nota:C.nota,foto:C.foto,lugar:C.lugar,nombre:S.me?S.me.name:""}),function(){notify("Aviso enviado a todos")});return}
+    save("Avisando…",Backend.addCuadra({pid:C.pid,dia:diaCuadra(),nota:C.nota,foto:C.foto,nombre:S.me?S.me.name:""}),function(){notify("Aviso enviado")});return}
+  if(d.pok||d.pno){var pid=S.id,id=d.pok||d.pno,x=(S.pend[pid]||[]).filter(function(y){return y.id===id})[0];S.pend[pid]=(S.pend[pid]||[]).filter(function(y){return y.id!==id});
+    Backend.revisarCuadra(id).catch(function(){});if(d.pok&&x)addDetailPhoto(x.foto);else render();return}
   if(d.cqdel){save("Quitando aviso…",Backend.delCuadra(d.cqdel),function(){});return}
   if(d.cqzoom){var z=(S.cuadra||[]).filter(function(x){return x.id===d.cqzoom})[0];S.cqz=z&&z.foto;render();return}
   if(d.cqzclose){S.cqz=null;render();return}
+  if(d.notif){S.menu=false;Backend.askWebNotif().then(function(r){notify(r==="granted"?"Notificaciones activadas":"El navegador no dejó activar las notificaciones");render()});return}
   if(d.help){S.help=d.help==="1";render();return}
   if(d.closemenu){S.menu=false;render();return}
   if(d.logout){S.menu=false;Backend.logout();return}
@@ -592,7 +623,7 @@ document.addEventListener("click",function(e){
   if(d.quick){if(!isSop())return;
     if(S.confirmQuick!==d.quick){S.confirmQuick=d.quick;render();clearTimeout(S.cqT);S.cqT=setTimeout(function(){S.confirmQuick=null;render()},4000);return}
     S.confirmQuick=null;clearTimeout(S.cqT);quickDesvetar(d.quick==="one"?[S.id]:Object.keys(S.sel||{}));return}
-  if(d.open){go("detail",{id:d.open,photo:0});ensurePhotos(find(d.open));loadLog(d.open);return}
+  if(d.open){loadPend(d.open);go("detail",{id:d.open,photo:0});ensurePhotos(find(d.open));loadLog(d.open);return}
   if(d.mkmain){var pm=find(S.id),mi=+d.mkmain;withPhotos(pm,function(){var ph=pm.photos.slice(),ids=pm.photoIds.slice();ph.unshift(ph.splice(mi,1)[0]);ids.unshift(ids.splice(mi,1)[0]);
     save("Cambiando la foto principal…",Backend.updatePerson(pm.id,{name:pm.name,vetos:pm.vetos,remove:[],keepOrder:ids,photos:ph,photosChanged:true,log:whoLog("foto","Cambió la foto principal")}),function(){S.photo=0;ensurePhotos(find(pm.id));loadLog(pm.id);notify("Foto principal cambiada")})});return}
   if(d.phmove){var pv=d.phmove.split(":"),T=pv[0]==="e"?S.edit:S.form,from=+pv[1],to=pv[2]==="main"?0:from+(+pv[2]);if(pv[0]==="e")syncEdit();else syncForm();
@@ -635,7 +666,7 @@ document.addEventListener("input",function(e){
   if(e.target.id==="q"){S.q=e.target.value;var pos=e.target.selectionStart;render();var q=document.getElementById("q");q.focus();try{q.setSelectionRange(pos,pos)}catch(_){}}
 });
 document.addEventListener("change",function(e){
-  if(e.target.id==="cqf"&&e.target.files&&e.target.files[0]&&S.cq){S.cq.nota=(document.getElementById("cqn")||{}).value||"";var fr=new FileReader();fr.onload=function(){S.cq.foto=fr.result;render()};fr.readAsDataURL(e.target.files[0]);return}
+  if(e.target.id==="cqf"&&e.target.files&&e.target.files[0]&&S.cq){S.cq.nota=(document.getElementById("cqn")||{}).value||"";var fr=new FileReader();fr.onload=function(){startCrop([fr.result],"cq")};fr.readAsDataURL(e.target.files[0]);return}
   var id=e.target.id;
   if(id==="fdes"||id==="fhas"){syncForm();render()}
   if(id==="fph"){syncForm();readPhotos(e.target.files,function(a){startCrop(a,"form")})}
@@ -768,6 +799,7 @@ function vMenu(){return '<div class="overlay"><div class="sheet" role="dialog" a
   (S.me&&S.me.role==="supremo"?'<button class="menuitem" data-golocales="1">'+IC.pin+'Locales</button>':'')+
   
   (S.me&&S.me.role!=="consulta"&&S.me.user!=="soporte"?'<button class="menuitem" data-gouser="1">'+IC.pencil+'Cambiar usuario</button>':'')+
+  (Backend.notifState&&Backend.notifState()==="default"?'<button class="menuitem" data-notif="1">'+IC.bell+'Activar notificaciones</button>':'')+
   (S.me&&S.me.user!=="soporte"&&S.me.role!=="consulta"?'<button class="menuitem" data-pwd="1">'+IC.lock+'Cambiar contraseña</button>':'')+
   '<button class="menuitem" data-logout="1" style="color:var(--redtext)">'+IC.exit+'Salir</button></div></div>'}
 function vPwd(){return header("Cambiar contraseña","list","Cancelar")+'<form class="body" id="pwdf" novalidate>'+
@@ -863,13 +895,12 @@ Backend.onSession(function(me,reason){
   cuadraOn();
 });
 /* En cuadra: avisos del día; el día cambia a las 6 a. m. de Bogotá */
-var stopCuadra=null,cuadraDia="",cuadraFirst=true;
+var stopCuadra=null,cuadraDia="";
 function diaCuadra(){return new Date(Date.now()-11*3600e3).toISOString().slice(0,10)}
 function cuadraOff(){if(stopCuadra){stopCuadra();stopCuadra=null}cuadraDia="";S.cuadra=[]}
-function cuadraOn(){var d=diaCuadra();if(stopCuadra&&d===cuadraDia)return;cuadraOff();cuadraDia=d;cuadraFirst=true;
-  stopCuadra=Backend.watchCuadra(d,function(l){var old={};(S.cuadra||[]).forEach(function(x){old[x.id]=1});
-    if(!cuadraFirst)l.forEach(function(x){if(!old[x.id]&&S.me&&x.por!==S.me.uid){var p=find(x.pid),t=(p&&named(p)?p.name:"Un vetado")+" está en cuadra"+(x.lugar?" de "+lugarNom(x.lugar):"");notify(t);Backend.localNotify("Squadra Vetados",t)}});
-    cuadraFirst=false;S.cuadra=l;render()})}
+function cuadraOn(){var d=diaCuadra();if(stopCuadra&&d===cuadraDia)return;cuadraOff();cuadraDia=d;
+  stopCuadra=Backend.watchCuadra(d,function(l){
+    cuadraFirst=false;S.cuadra=l;l.forEach(function(x){var p=find(x.pid);if(p&&!p.photos.length&&p.nFotos>1)ensurePhotos(p)});render()})}
 setInterval(function(){if(S.me&&diaCuadra()!==cuadraDia)cuadraOn()},60000);
 window.addEventListener("online",function(){S.offline=false;render()});
 window.addEventListener("offline",function(){S.offline=true;render()});

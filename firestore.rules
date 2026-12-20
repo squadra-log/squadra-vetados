@@ -110,7 +110,8 @@ service cloud.firestore {
       allow read: if activo();
       allow create: if activo() && request.resource.data.por == request.auth.uid;
       allow delete: if activo() && (resource.data.por == request.auth.uid || admin());
-      allow update: if false;
+      // Soporte marca la foto como revisada al dejarla en la ficha o quitarla
+      allow update: if soporte() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['revisada']);
     }
 
     match /personas/{pid} {

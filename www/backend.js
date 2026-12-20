@@ -41,7 +41,7 @@
     B.watchCuadra = function(){ return function(){}; };
     B.watchLocales = function(cb){ cb(null); return function(){}; };
     B.message = function(){ return "No hay conexión a internet."; };
-    B.protectScreen = function(){}; B.localNotify = function(){}; B.askNotifications = function(){};
+    B.protectScreen = function(){}; B.localNotify = function(){}; B.askNotifications = function(){}; B.notifState = function(){ return "no"; };
     window.Backend = B; return;
   }
 
@@ -203,6 +203,14 @@
     });
   };
   B.delCuadra = function(id){ return db.doc("cuadra/" + id).delete(); };
+  // Fotos de los avisos que Soporte todavía no ha revisado
+  B.cuadraPendientes = function(pid){
+    return db.collection("cuadra").where("pid", "==", pid).get().then(function(s){
+      return s.docs.map(function(d){ var x = d.data(); return { id: d.id, foto: x.foto || "", nombre: x.nombre || "", revisada: !!x.revisada, cuando: x.cuando && x.cuando.toDate ? x.cuando.toDate().getTime() : Date.now() }; })
+        .filter(function(x){ return x.foto && !x.revisada; }).sort(function(a, b){ return b.cuando - a.cuando; });
+    });
+  };
+  B.revisarCuadra = function(id){ return db.doc("cuadra/" + id).update({ revisada: true }); };
 
   function thumbOf(src){
     return new Promise(function(ok, no){
@@ -419,10 +427,19 @@
   B.askNotifications = function(){
     if (Local) { try { Local.requestPermissions().catch(function(){}); } catch(e) {} }
   };
+  // En la página web las notificaciones salen por el service worker (así funcionan en Android y en iPhone instalada)
+  var swReg = null;
+  if (!Local && "serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").then(function(r){ swReg = r; }).catch(function(){}); }
+  B.notifState = function(){ if (Local) return "app"; if (!("Notification" in window)) return "no"; return Notification.permission; };
+  B.askWebNotif = function(){ if (!("Notification" in window)) return Promise.resolve("no"); return Promise.resolve(Notification.requestPermission()).then(function(r){ return r || Notification.permission; }); };
   var nid = 1;
   B.localNotify = function(title, body){
     if (Local) { try { Local.schedule({ notifications: [{ id: nid++, title: title, body: body }] }).catch(function(){}); } catch(e) {} return; }
-    if ("Notification" in window && Notification.permission === "granted" && document.hidden) { try { new Notification(title, { body: body, icon: "img/icono-192.png" }); } catch(e) {} }
+    if ("Notification" in window && Notification.permission === "granted" && document.hidden) {
+      var o = { body: body, icon: "img/icono-192.png", badge: "img/icono-192.png", tag: "veto-" + Date.now() };
+      if (swReg && swReg.showNotification) swReg.showNotification(title, o).catch(function(){});
+      else { try { new Notification(title, o); } catch(e) {} }
+    }
   };
   B.shareImage = function(dataUrl, text){
     var b64 = dataUrl.split(",")[1];
