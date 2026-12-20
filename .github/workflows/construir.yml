@@ -18,6 +18,7 @@ jobs:
     env:
       FIREBASE_VERSION: 10.14.1
       KS_PASS: SquadraVetados2026
+      FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
     steps:
       - uses: actions/checkout@v4
 
@@ -78,3 +79,12 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./www
           force_orphan: true
+
+      - name: Publicar en Firebase Hosting
+        if: env.FIREBASE_SA != ''
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SA }}
+          projectId: squadra-vetados
+          channelId: live

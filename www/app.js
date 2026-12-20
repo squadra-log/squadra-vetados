@@ -131,7 +131,7 @@ function vStart(){
    '<button class="btn red" type="submit" style="margin-top:4px">'+(setup?"Crear cuenta de Soporte":"Entrar")+'</button>'+
    (Backend.isNative()||setup?'':'<a href="SquadraVetados.apk" style="color:#8FA0B8;font-size:13px;text-align:center">Descargar la app para Android</a>')+'</form>'}
 function vLogin(){return vStart()}
-function pin6(){var A="abcdefghjkmnpqrstuvwxyz23456789",r=new Uint32Array(8),o="";try{crypto.getRandomValues(r)}catch(_){for(var i=0;i<8;i++)r[i]=Math.floor(Math.random()*1e9)}for(var j=0;j<8;j++)o+=A[r[j]%A.length];return o}
+function pin6(){var r=new Uint32Array(1);try{crypto.getRandomValues(r)}catch(_){r[0]=Math.floor(Math.random()*1e9)}return String(100000+r[0]%900000)}
 function slug(t){return norm(t).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"local"}
 function syncLoc(){document.querySelectorAll(".locin").forEach(function(el){var i=+el.dataset.i;if(S.locEdit[i])S.locEdit[i].t=el.value})}
 function vLocales(){
@@ -679,7 +679,9 @@ document.addEventListener("submit",function(e){
   e.preventDefault();
   if(e.target.id==="loginf"){var u=cleanUser(document.getElementById("lu").value),pw=document.getElementById("pw").value;
     if(!u||!pw){S.err="Escriba su usuario y su contraseña.";render();return}
-    save("Entrando…",Backend.login(u,pw),function(){});return}
+    var lk=0,nf=0;try{lk=+localStorage.getItem("squadra.lock")||0;nf=+localStorage.getItem("squadra.fails")||0}catch(_){}
+    if(lk>Date.now()){S.err="Demasiados intentos. Espere "+Math.ceil((lk-Date.now())/60000)+" min.";render();return}
+    save("Entrando…",Backend.login(u,pw).then(function(r){try{localStorage.removeItem("squadra.fails")}catch(_){}return r},function(err){nf++;try{localStorage.setItem("squadra.fails",nf);if(nf>=5){localStorage.setItem("squadra.lock",Date.now()+600000);localStorage.removeItem("squadra.fails")}}catch(_){}throw err}),function(){});return}
   if(e.target.id==="setupf"){var sn=document.getElementById("sname").value.trim(),su=cleanUser(document.getElementById("lu").value),sp=document.getElementById("pw").value,sp2=document.getElementById("pw2").value;
     if(!sn){S.err="Escriba el nombre.";render();return}
     if(!validUser(su)){S.err="El usuario solo puede tener letras, números, punto, guion o guion bajo, sin espacios.";render();return}
@@ -700,7 +702,8 @@ document.addEventListener("submit",function(e){
     if(!A.orig){
       if(!validUser(A.user)){S.err="El usuario solo puede tener letras, números, punto, guion o guion bajo, sin espacios.";render();return}
       if(S.accounts.some(function(x){return x.user===A.user})){S.err="Ese usuario ya existe. Escoja otro.";render();return}
-      if(A.pass.length<6){S.err="La contraseña debe tener al menos 6 caracteres.";render();return}}
+      if(A.pass.length<6){S.err="La contraseña debe tener al menos 6 caracteres.";render();return}
+    if(A.role==="consulta"&&!/^\d{6}$/.test(A.pass)){S.err="La clave de un filtro son 6 números.";render();return}}
     var others=S.accounts.filter(function(x){return x.role==="supremo"&&!x.off&&x.uid!==A.orig}).length;
     if((A.role!=="supremo"||A.off)&&others===0){S.err="Tiene que quedar al menos una cuenta de Soporte activa.";render();return}
     var job=A.orig?Backend.updateAccount(A.orig,{name:A.name,role:A.role,off:!!A.off,cargo:A.cargo,lugar:A.lugar}):Backend.createAccount({name:A.name,user:A.user,pass:A.pass,role:A.role,cargo:A.cargo,lugar:A.lugar});
