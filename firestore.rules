@@ -105,6 +105,14 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['clave']));
     }
 
+    // En cuadra: cualquiera avisa que un vetado está afuera; lo quita quien lo puso o un administrador
+    match /cuadra/{id} {
+      allow read: if activo();
+      allow create: if activo() && request.resource.data.por == request.auth.uid;
+      allow delete: if activo() && (resource.data.por == request.auth.uid || admin());
+      allow update: if false;
+    }
+
     match /personas/{pid} {
       allow read: if activo();
       allow create, update: if admin();

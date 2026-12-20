@@ -163,6 +163,7 @@ function vList(){
   var h=(S.offline?'<div class="offline">Sin internet: está viendo lo último que se cargó.</div>':'')+'<div class="top"><div class="row between"><div class="row"><img class="logo" alt="Squadra Servicios Logísticos" src="'+ICON+'\"><div><div class="eyebrow">Squadra · Control</div><h1>Vetados</h1></div></div><div class="row" style="gap:8px">'+(S.me&&S.me.role==="supremo"?'<button class="iconbtn" data-go="accounts" aria-label="Cuentas">'+IC.users+'</button>':S.me&&S.me.role==="admin"?'<button class="iconbtn" data-gofil="1" aria-label="Cuentas de filtro">'+IC.users+'</button>':'')+'<button class="iconbtn" data-menu="1" aria-label="Mi cuenta">'+IC.exit+'</button><button class="iconbtn" data-go="historial" aria-label="Ver historial">'+IC.hist+'</button>'+'<button class="iconbtn help" data-help="1" aria-label="Ayuda">?</button>'+'</div></div>'+
    '<button class="mechip" data-menu="1">'+polo(S.me,"sm")+'<span class="mct"><b>'+esc(S.me.name)+'</b><span>'+esc(cargoTxt(S.me))+'</span></span><span class="dots3" aria-label="Opciones">'+IC.more+'</span></button>'+
    '<label class="search" for="q">'+IC.search+'<input id="q" type="search" placeholder="Buscar por nombre" value="'+esc(S.q)+'"></label></div>';
+  h+=franjaCuadra();
   h+='<div class="vlocs" role="group" aria-label="Local">'+[{k:"todos",t:"Todos"}].concat(LOCALES).map(function(o){var n=S.people.filter(function(p){return inLocal(p,o.k)&&active(p)}).length;return '<button class="vloc" data-loc="'+o.k+'" aria-pressed="'+(S.loc===o.k)+'" aria-label="'+esc(o.t)+', '+n+' vetados">'+lgo(o.k,o.t,"vl")+'<span class="vt"><span class="vn">'+esc(o.t)+'</span><span class="vc">'+(n===1?"1 vetado":n+" vetados")+'</span></span></button>'}).join("")+'</div>';
   var selOn=isSop()&&S.selMode&&S.tab==="vetados";
   h+='<div class="tabs" role="group" aria-label="Estado">'+["vetados","desvetados","todos"].map(function(t){return '<button class="tab" data-tab="'+t+'" aria-pressed="'+(S.tab===t)+'">'+t[0].toUpperCase()+t.slice(1)+'</button>'}).join("")+'</div>';
@@ -195,7 +196,7 @@ function vDetail(){
   if(admin)h+='<div class="acts">'+(a?'<button class="btn" data-share="1" style="background:#25D366;color:#063A1C">'+IC.share+'Compartir</button>':'')+'<button class="btn navy" data-edit="1">'+IC.pencil+'Editar</button></div>';
   if(a){
     var dd=days(v.desde,TODAY);
-    h+=quePaso(v)+vetadoPor(p);
+    h+=cuadraCard(p)+quePaso(v)+vetadoPor(p);
     h+='<div class="two"><div class="card"><span class="tsub">Fecha de veto</span><span class="big">'+fmt(v.desde)+'</span><span class="tsub">'+(dd===0?"hoy":"lleva "+span(dd)+" de veto")+'</span></div>'+
       (v.hasta?'<div class="card ok"><span class="tsub" style="color:inherit">Se desveta el</span><span class="big">'+fmt(v.hasta)+'</span><span class="tsub" style="color:inherit">faltan '+span(days(TODAY,v.hasta))+'</span></div>':'<div class="card dashed"><span class="tsub">Fecha de desveto</span><span class="big" style="color:var(--muted)">Sin definir</span></div>')+'</div>';
     h+='<div class="card"><span class="lbl">Vetado en</span>'+locRow(v)+partText(v).map(function(t){return '<span class="tsub" style="color:var(--greentext);font-weight:600">'+esc(t)+'</span>'}).join("")+'</div>';
@@ -249,6 +250,7 @@ function estadoFiltro(x){var d=x.devs||[],last=d.reduce(function(a,b){return Mat
 var AYUDA={
  list:["Pantalla principal",[
   ["Cuadrícula de caras","Cada foto es una persona. Arriba sale si está vetada o desvetada y abajo el nombre y desde cuándo. Toque una para abrir la ficha."],
+  ["Están en cuadra","Arriba salen los vetados que alguien vio afuera hoy, con la hora y la foto de cómo están. Se borra sola a las 6 a. m."],
   ["Mantener oprimido","Deje el dedo sobre una foto para verla en grande con el lugar y el motivo. Al soltar se cierra."],
   ["Locales","Los botones con logo de arriba filtran por local. Cada uno muestra cuántos vetados tiene. Todos muestra todo."],
   ["Vetados, Desvetados, Todos","Cambian qué personas se ven en la cuadrícula."],
@@ -269,6 +271,7 @@ var AYUDA={
  detail:["Ficha de la persona",[
   ["Fotos","Deslice el dedo para pasar las fotos. Toque una para verla en pantalla completa."],
   ["Poner de principal","Deje la foto que se ve como la primera, la que sale en la cuadrícula.","a"],
+  ["Está en cuadra","Avise a todos que esta persona está afuera. Puede poner una foto de cómo está y describir la ropa o con quién anda. Ya se fue quita el aviso."],
   ["Qué pasó","El lugar del problema con su logo y el motivo."],
   ["Lo vetó y lo desvetó","Quién hizo el veto o el desveto y en qué local trabaja."],
   ["Fechas","Desde cuándo está vetado y cuándo se desveta."],
@@ -324,6 +327,23 @@ function vUser(){return header("Cambiar usuario","list","Cancelar")+'<form class
   '<span class="tsub">Usuario actual: <b style="color:var(--fg)">'+esc(S.me.user)+'</b>. Con el nuevo usuario entra con la misma contraseña.</span>'+
   '<label class="field" for="nuser">Nuevo usuario<input id="nuser" type="text" autocapitalize="none" autocomplete="username" placeholder="Ej. solar"></label>'+
   (S.err?'<p class="err">'+esc(S.err)+'</p>':'')+'<button class="btn navy" type="submit">Guardar</button></form>'}
+function cuadraDe(pid){return (S.cuadra||[]).filter(function(x){return x.pid===pid}).sort(function(a,b){return b.cuando-a.cuando})}
+function franjaCuadra(){var by={};(S.cuadra||[]).forEach(function(x){if(!find(x.pid))return;if(!by[x.pid]||by[x.pid].cuando<x.cuando)by[x.pid]=x});
+  var l=Object.keys(by).map(function(k){return by[k]}).sort(function(a,b){return b.cuando-a.cuando});if(!l.length)return "";
+  return '<div class="cq"><div class="cqh"><span class="cqd"></span><b>Están en cuadra</b><span class="cqn">'+l.length+'</span><span class="tsub" style="margin-left:auto">Hoy</span></div><div class="cqs">'+l.map(function(x){var p=find(x.pid),src=x.foto||p.thumb;
+    return '<button class="cqc" data-open="'+p.id+'"><span class="cqi" style="'+(src?'background-image:url('+src+')':'background:'+p.color)+'">'+(x.lugar?lgo(x.lugar,lugarNom(x.lugar),"xs"):'')+'</span><span class="cqt">'+(named(p)?'<b>'+esc(p.name)+'</b>':'')+'<span>'+horaDe(x.cuando)+(x.nota?' · '+esc(x.nota):'')+'</span></span></button>'}).join("")+'</div></div>'}
+function cuadraCard(p){var l=cuadraDe(p.id),me=S.me||{};
+  var h='<button class="btn cqbtn" data-cq="'+p.id+'">'+IC.pin+'Está en cuadra</button>';
+  if(!l.length)return h;
+  return h+'<div class="card cqcard"><span class="lbl" style="color:#FCA5A5">En cuadra hoy</span>'+l.map(function(x){
+    return '<div class="cqr">'+(x.foto?'<button class="cqf" data-cqzoom="'+x.id+'" style="background-image:url('+x.foto+')" aria-label="Ver foto"></button>':'')+'<span style="flex:1;display:flex;flex-direction:column;gap:2px;min-width:0">'+(x.nota?'<span style="line-height:1.4">'+esc(x.nota)+'</span>':'')+'<span class="tsub">'+horaDe(x.cuando)+(x.lugar?' · '+esc(lugarNom(x.lugar)):'')+(x.nombre?' · avisó '+esc(x.nombre):'')+'</span></span>'+
+     (x.por===me.uid||me.role!=="consulta"?'<button class="lnk" data-cqdel="'+x.id+'">Ya se fue</button>':'')+'</div>'}).join("")+'</div>'}
+function vCq(){var C=S.cq;return '<div class="overlay"><div class="sheet" role="dialog" aria-label="Avisar que está en cuadra"><div class="row between"><b style="font-size:18px">Avisar que está en cuadra</b><button class="iconbtn" data-cqclose="1" aria-label="Cerrar" style="background:var(--chip);color:var(--fg)">'+IC.close+'</button></div>'+
+  '<span class="tsub">Les sale arriba a todos hasta las 6 a. m. Foto y descripción son opcionales.</span>'+
+  '<label class="cqup" for="cqf">'+(C.foto?'<span class="cqprev" style="background-image:url('+C.foto+')"></span><span>Cambiar foto</span>':IC.cam+'<span>Foto de cómo está ahora</span>')+'<input id="cqf" type="file" accept="image/*" capture="environment" hidden></label>'+
+  '<label class="field" for="cqn">Cómo está <span class="opt">(opcional)</span><textarea id="cqn" rows="2" placeholder="Ej. camisa roja, con dos amigos, en la esquina">'+esc(C.nota)+'</textarea></label>'+
+  '<div class="field"><span>Dónde</span><div class="chips">'+LOCALES.map(function(o){return '<button type="button" class="chipb lc" data-cqloc="'+o.k+'" aria-pressed="'+(C.lugar===o.k)+'">'+lgo(o.k,o.t)+esc(o.t)+'</button>'}).join("")+'</div></div>'+
+  '<button class="btn red" data-cqsend="1">'+IC.pin+'Avisar a todos</button></div></div>'}
 function quePaso(v){
   return '<div class="card qp"><span class="lbl">Qué pasó</span>'+
    (v.lugar?'<div class="qpl">'+lgo(lugarKey(v.lugar),v.lugar,"md")+'<span style="display:flex;flex-direction:column;gap:1px"><span class="tsub">Lugar del problema</span><b>'+esc(v.lugar)+'</b></span></div>':'<div class="qpl"><span class="lgo md gen" style="background:var(--chip);color:var(--muted)">'+IC.pin+'</span><span style="display:flex;flex-direction:column;gap:1px"><span class="tsub">Lugar del problema</span><b style="color:var(--muted)">Sin definir</b></span></div>')+
@@ -463,7 +483,7 @@ function render(){
   var zp=V==="detail"&&S.zoom?find(S.id):null;
   if(V==="detail"&&!find(S.id)){S.view="list";return render()}
   var lsel=document.querySelector('.vloc[aria-pressed="true"]');if(lsel){var lc=lsel.parentNode;lc.scrollLeft=lsel.offsetLeft-lc.offsetLeft-lc.clientWidth/2+lsel.offsetWidth/2}
-  document.getElementById("sheet").innerHTML = (S.busy&&S.view!=="start"?'<div class="busy" role="status"><div><span class="spin"></span>'+esc(S.busy)+'</div></div>':"")+(S.menu?vMenu():"")+(S.help?vHelp():"")+(S.crop&&S.crop.img?vCrop():(S.share&&V==="detail")?vShare():zp&&zp.photos.length?'<div class="overlay zoomv"><div class="cart">'+zp.photos.map(function(src,k){return '<div class="zs"><img alt="Foto '+(k+1)+' de '+esc(nm(zp))+'" src="'+src+'"></div>'}).join("")+'</div>'+(zp.photos.length>1?'<span class="ctr zc">'+(Math.min(S.photo,zp.photos.length-1)+1)+'/'+zp.photos.length+'</span>':'')+'<button class="iconbtn" data-closeshare="1" aria-label="Cerrar foto" style="position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));background:rgba(255,255,255,.18)">'+IC.close+'</button></div>':"");
+  document.getElementById("sheet").innerHTML = (S.busy&&S.view!=="start"?'<div class="busy" role="status"><div><span class="spin"></span>'+esc(S.busy)+'</div></div>':"")+(S.menu?vMenu():"")+(S.help?vHelp():"")+(S.cq?vCq():"")+(S.cqz?'<div class="overlay zoomv" data-cqzclose="1"><img alt="" src="'+S.cqz+'" style="max-width:100%;max-height:90%;object-fit:contain"></div>':"")+(S.crop&&S.crop.img?vCrop():(S.share&&V==="detail")?vShare():zp&&zp.photos.length?'<div class="overlay zoomv"><div class="cart">'+zp.photos.map(function(src,k){return '<div class="zs"><img alt="Foto '+(k+1)+' de '+esc(nm(zp))+'" src="'+src+'"></div>'}).join("")+'</div>'+(zp.photos.length>1?'<span class="ctr zc">'+(Math.min(S.photo,zp.photos.length-1)+1)+'/'+zp.photos.length+'</span>':'')+'<button class="iconbtn" data-closeshare="1" aria-label="Cerrar foto" style="position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));background:rgba(255,255,255,.18)">'+IC.close+'</button></div>':"");
   if(S.crop&&S.crop.img)wireCrop();
   placeCar();
   syncGuard();
@@ -513,6 +533,14 @@ document.addEventListener("click",function(e){
   if(d.pick!==undefined){syncForm();S.form.pid=d.pick||null;if(d.pick)S.form.locales=locs(last(find(d.pick))).slice();S.err="";render();window.scrollTo(0,0);if(d.pick)ensurePhotos(find(d.pick));return}
   if(d.delfph){syncForm();S.form.photos.splice(+d.delfph,1);render();return}
   if(d.menu){S.menu=true;render();return}
+  if(d.cq){S.cq={pid:d.cq,foto:"",nota:"",lugar:(S.me&&S.me.lugar&&S.me.lugar!=="todos"?S.me.lugar:"")};render();return}
+  if(d.cqclose){S.cq=null;render();return}
+  if(d.cqloc){S.cq.nota=(document.getElementById("cqn")||{}).value||"";S.cq.lugar=S.cq.lugar===d.cqloc?"":d.cqloc;render();return}
+  if(d.cqsend){var C=S.cq;C.nota=((document.getElementById("cqn")||{}).value||"").trim().slice(0,200);S.cq=null;
+    save("Avisando…",Backend.addCuadra({pid:C.pid,dia:diaCuadra(),nota:C.nota,foto:C.foto,lugar:C.lugar,nombre:S.me?S.me.name:""}),function(){notify("Aviso enviado a todos")});return}
+  if(d.cqdel){save("Quitando aviso…",Backend.delCuadra(d.cqdel),function(){});return}
+  if(d.cqzoom){var z=(S.cuadra||[]).filter(function(x){return x.id===d.cqzoom})[0];S.cqz=z&&z.foto;render();return}
+  if(d.cqzclose){S.cqz=null;render();return}
   if(d.help){S.help=d.help==="1";render();return}
   if(d.closemenu){S.menu=false;render();return}
   if(d.logout){S.menu=false;Backend.logout();return}
@@ -607,6 +635,7 @@ document.addEventListener("input",function(e){
   if(e.target.id==="q"){S.q=e.target.value;var pos=e.target.selectionStart;render();var q=document.getElementById("q");q.focus();try{q.setSelectionRange(pos,pos)}catch(_){}}
 });
 document.addEventListener("change",function(e){
+  if(e.target.id==="cqf"&&e.target.files&&e.target.files[0]&&S.cq){S.cq.nota=(document.getElementById("cqn")||{}).value||"";var fr=new FileReader();fr.onload=function(){S.cq.foto=fr.result;render()};fr.readAsDataURL(e.target.files[0]);return}
   var id=e.target.id;
   if(id==="fdes"||id==="fhas"){syncForm();render()}
   if(id==="fph"){syncForm();readPhotos(e.target.files,function(a){startCrop(a,"form")})}
@@ -820,6 +849,7 @@ Backend.onSession(function(me,reason){
   S.booting=false;
   if(stopPeople){stopPeople();stopPeople=null}
   if(stopLocales&&!me){stopLocales();stopLocales=null}
+  if(!me)cuadraOff();
   if(!me){
     S.me=null;S.role=null;S.people=[];S.ready=false;S.photoCache={};S.accounts=[];Backend.protectScreen(false);
     var show=function(need){S.setup=need;go("start");S.err=reason||"";render()};Backend.needsSetup().then(show,function(){show(false)});
@@ -830,7 +860,17 @@ Backend.onSession(function(me,reason){
   if(first){S.tab="vetados";S.q="";firstSnap=true;S.openedAt=Date.now();S.ready=false;go("list");Backend.askNotifications()}else render();
   stopPeople=Backend.watchPeople(onPeople,function(err){S.err=Backend.message(err);render()});
   if(!stopLocales)stopLocales=Backend.watchLocales(function(list){setLocales(list);render()});
+  cuadraOn();
 });
+/* En cuadra: avisos del día; el día cambia a las 6 a. m. de Bogotá */
+var stopCuadra=null,cuadraDia="",cuadraFirst=true;
+function diaCuadra(){return new Date(Date.now()-11*3600e3).toISOString().slice(0,10)}
+function cuadraOff(){if(stopCuadra){stopCuadra();stopCuadra=null}cuadraDia="";S.cuadra=[]}
+function cuadraOn(){var d=diaCuadra();if(stopCuadra&&d===cuadraDia)return;cuadraOff();cuadraDia=d;cuadraFirst=true;
+  stopCuadra=Backend.watchCuadra(d,function(l){var old={};(S.cuadra||[]).forEach(function(x){old[x.id]=1});
+    if(!cuadraFirst)l.forEach(function(x){if(!old[x.id]&&S.me&&x.por!==S.me.uid){var p=find(x.pid),t=(p&&named(p)?p.name:"Un vetado")+" está en cuadra"+(x.lugar?" de "+lugarNom(x.lugar):"");notify(t);Backend.localNotify("Squadra Vetados",t)}});
+    cuadraFirst=false;S.cuadra=l;render()})}
+setInterval(function(){if(S.me&&diaCuadra()!==cuadraDia)cuadraOn()},60000);
 window.addEventListener("online",function(){S.offline=false;render()});
 window.addEventListener("offline",function(){S.offline=true;render()});
 /* Botón "atrás" del celular (y del navegador): vuelve a la pantalla anterior en vez de cerrar la app */

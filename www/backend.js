@@ -38,6 +38,7 @@
     });
     B.needsSetup = function(){ return Promise.resolve(false); };
     B.watchPeople = function(){ return function(){}; };
+    B.watchCuadra = function(){ return function(){}; };
     B.watchLocales = function(cb){ cb(null); return function(){}; };
     B.message = function(){ return "No hay conexión a internet."; };
     B.protectScreen = function(){}; B.localNotify = function(){}; B.askNotifications = function(){};
@@ -179,6 +180,30 @@
       return s.docs.map(function(d){ return { id: d.id, data: d.data().data }; });
     });
   };
+  /* ---------- En cuadra: avisos del día (se reinicia a las 6 a. m.) ---------- */
+  function achicar(src, max){
+    return new Promise(function(ok, no){
+      var i = new Image(); i.onload = function(){
+        var s = Math.min(1, max / Math.max(i.width, i.height)), c = document.createElement("canvas");
+        c.width = Math.round(i.width * s); c.height = Math.round(i.height * s);
+        c.getContext("2d").drawImage(i, 0, 0, c.width, c.height);
+        ok(c.toDataURL("image/jpeg", 0.7));
+      }; i.onerror = no; i.src = src;
+    });
+  }
+  B.watchCuadra = function(dia, cb){
+    return db.collection("cuadra").where("dia", "==", dia).onSnapshot(function(s){
+      cb(s.docs.map(function(d){ var x = d.data(); return { id: d.id, pid: x.pid, nota: x.nota || "", foto: x.foto || "", lugar: x.lugar || "", nombre: x.nombre || "", por: x.por, cuando: x.cuando && x.cuando.toDate ? x.cuando.toDate().getTime() : Date.now() }; }));
+    }, function(){ cb([]); });
+  };
+  B.addCuadra = function(o){
+    var u = auth.currentUser;
+    return (o.foto ? achicar(o.foto, 720) : Promise.resolve("")).then(function(f){
+      return db.collection("cuadra").add({ pid: o.pid, dia: o.dia, nota: o.nota || "", foto: f, lugar: o.lugar || "", nombre: o.nombre || "", por: u.uid, cuando: ts() });
+    });
+  };
+  B.delCuadra = function(id){ return db.doc("cuadra/" + id).delete(); };
+
   function thumbOf(src){
     return new Promise(function(ok, no){
       var i = new Image(); i.onload = function(){
