@@ -455,5 +455,37 @@
     return Promise.reject(new Error("no-share"));
   };
 
+  /* ---------- Copia de seguridad: descarga todo en un archivo .json ---------- */
+  function limpio(v){
+    if (v && typeof v.toDate === "function") return v.toDate().toISOString();
+    if (Array.isArray(v)) return v.map(limpio);
+    if (v && typeof v === "object") { var o = {}; Object.keys(v).forEach(function(k){ o[k] = limpio(v[k]); }); return o; }
+    return v;
+  }
+  function todo(col){ return col.get().then(function(s){ return s.docs.map(function(d){ var o = limpio(d.data()); o._id = d.id; return o; }); }); }
+  B.backup = function(){
+    var soy = meUser === SUPREMO, out = { app: "Squadra Vetados", fecha: new Date().toISOString() };
+    return todo(db.collection("personas")).then(function(ps){
+      out.personas = ps;
+      return Promise.all(ps.map(function(p){ return todo(db.collection("personas/" + p._id + "/fotos")).then(function(f){ p._fotos = f; }); }));
+    }).then(function(){
+      return Promise.all([
+        todo(db.collection("cuentas")).then(function(l){ out.cuentas = l; }),
+        todo(db.collection("claves")).then(function(l){ out.claves = l; }, function(){}),
+        todo(soy ? db.collection("registro") : db.collection("registro").where("oculto", "==", false)).then(function(l){ out.registro = l; }, function(){}),
+        db.doc("sistema/locales").get().then(function(d){ out.locales = d.exists ? limpio(d.data()) : null; })
+      ]);
+    }).then(function(){
+      var txt = JSON.stringify(out), nombre = "squadra-copia-" + new Date().toISOString().slice(0, 10) + ".json";
+      if (Share && Files) {
+        return Files.writeFile({ path: nombre, data: txt, directory: "CACHE", encoding: "utf8" }).then(function(r){
+          return Share.share({ title: "Copia de seguridad", files: [r.uri], dialogTitle: "Guardar copia" });
+        });
+      }
+      var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], { type: "application/json" })); a.download = nombre;
+      document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    });
+  };
+
   window.Backend = B;
 })();

@@ -108,6 +108,7 @@ var IC={
  sun:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
  flip:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M9 7 4 17h5z"/><path d="m15 7 5 10h-5z"/></svg>',
  bell:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>',
+ download:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>',
  store:'<svg aria-hidden="true" width="55%" height="55%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 4.5 4h15L21 9.5"/><path d="M3 9.5a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/><path d="M10 20v-5h4v5"/></svg>',
  prev:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
  next:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
@@ -130,7 +131,7 @@ function vStart(){
    '<button class="btn red" type="submit" style="margin-top:4px">'+(setup?"Crear cuenta de Soporte":"Entrar")+'</button>'+
    (Backend.isNative()||setup?'':'<a href="SquadraVetados.apk" style="color:#8FA0B8;font-size:13px;text-align:center">Descargar la app para Android</a>')+'</form>'}
 function vLogin(){return vStart()}
-function pin6(){var a=new Uint32Array(1);try{crypto.getRandomValues(a)}catch(_){a[0]=Math.floor(Math.random()*1e9)}return String(100000+a[0]%900000)}
+function pin6(){var A="abcdefghjkmnpqrstuvwxyz23456789",r=new Uint32Array(8),o="";try{crypto.getRandomValues(r)}catch(_){for(var i=0;i<8;i++)r[i]=Math.floor(Math.random()*1e9)}for(var j=0;j<8;j++)o+=A[r[j]%A.length];return o}
 function slug(t){return norm(t).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"local"}
 function syncLoc(){document.querySelectorAll(".locin").forEach(function(el){var i=+el.dataset.i;if(S.locEdit[i])S.locEdit[i].t=el.value})}
 function vLocales(){
@@ -265,7 +266,8 @@ var AYUDA={
   ["Botón de gente","Abre todas las cuentas: crear, editar, cargos, claves y sesiones abiertas.","s"],
   ["Historial","El reloj de arriba muestra todos los vetos, del más nuevo al más viejo."],
   ["Tres puntos","Al lado de su nombre: cambiar usuario, cambiar contraseña y salir.","o"],
-  ["Tres puntos","Al lado de su nombre: nombres de los locales, cambiar usuario, cambiar contraseña y salir.","s"],
+  ["Tres puntos","Al lado de su nombre: nombres de los locales, copia de seguridad, cambiar usuario, cambiar contraseña y salir.","s"],
+  ["Copia de seguridad","Descarga un archivo con todas las fichas, fotos, cuentas e historial. Guárdelo en el PC o en Drive cada cierto tiempo.","s"],
   ["Tres puntos","Al lado de su nombre: salir de la cuenta. La clave solo la cambia su coordinador.","c"],
   ["Avisos","Le llega una notificación al celular cuando vetan a alguien.","","n"],
   ["Avisos","Active las notificaciones en los tres puntos. Avisan de vetos nuevos mientras la página esté abierta, aunque esté en otra pestaña. En iPhone primero agregue la página a la pantalla de inicio.","","w"],
@@ -571,6 +573,7 @@ document.addEventListener("click",function(e){
   if(d.cqzoom){var z=(S.cuadra||[]).filter(function(x){return x.id===d.cqzoom})[0];S.cqz=z&&z.foto;render();return}
   if(d.cqzclose){S.cqz=null;render();return}
   if(d.notif){S.menu=false;Backend.askWebNotif().then(function(r){notify(r==="granted"?"Notificaciones activadas":"El navegador no dejó activar las notificaciones");render()});return}
+  if(d.backup){S.menu=false;save("Haciendo la copia…",Backend.backup(),function(){notify("Copia lista")});return}
   if(d.help){S.help=d.help==="1";render();return}
   if(d.closemenu){S.menu=false;render();return}
   if(d.logout){S.menu=false;Backend.logout();return}
@@ -795,7 +798,7 @@ function vDevices(uid){
 /* Menú "Mi cuenta" */
 function vMenu(){return '<div class="overlay"><div class="sheet" role="dialog" aria-label="Mi cuenta">'+
   '<div class="row between"><span class="row" style="gap:12px">'+polo(S.me,"md")+'<span style="display:flex;flex-direction:column;gap:2px"><b style="font-size:16px">'+esc(S.me?S.me.name:"")+'</b><span class="tsub">'+esc(S.me?(cargoTxt(S.me)?cargoTxt(S.me)+" · ":"")+"Usuario: "+S.me.user:"")+'</span></span></span><button class="iconbtn" data-closemenu="1" aria-label="Cerrar" style="background:var(--chip);color:var(--fg)">'+IC.close+'</button></div>'+
-  (S.me&&S.me.role==="supremo"?'<button class="menuitem" data-golocales="1">'+IC.pin+'Locales</button>':'')+
+  (S.me&&S.me.role==="supremo"?'<button class="menuitem" data-golocales="1">'+IC.pin+'Locales</button><button class="menuitem" data-backup="1">'+IC.download+'Copia de seguridad</button>':'')+
   
   (S.me&&S.me.role!=="consulta"&&S.me.user!=="soporte"?'<button class="menuitem" data-gouser="1">'+IC.pencil+'Cambiar usuario</button>':'')+
   (Backend.notifState&&Backend.notifState()==="default"?'<button class="menuitem" data-notif="1">'+IC.bell+'Activar notificaciones</button>':'')+
@@ -905,11 +908,19 @@ setInterval(function(){if(S.me&&diaCuadra()!==cuadraDia)cuadraOn()},60000);
 new MutationObserver(function(){var u=document.getElementById("upd");if(!u||u.dataset.ok)return;u.dataset.ok=1;
   var m=u.firstElementChild;if(m)m.textContent=/APK|instálela|Descárguela/.test(m.textContent)?"Hay una actualización de la app":"Hay una versión nueva";
   u.querySelectorAll("button,a").forEach(function(b){if(/Después/.test(b.textContent))b.remove();else if(/Actualizar/.test(b.textContent))b.textContent="Actualizar"})}).observe(document.body,{childList:true});
-/* Movimiento automático: las fotos de cada uno y la fila completa, para que se note que hay más */
-var cqTick=0;setInterval(function(){if(document.hidden)return;cqTick++;
-  document.querySelectorAll(".cart.mini").forEach(function(c){var n=c.children.length;if(n<2)return;var k=Math.round(c.scrollLeft/c.clientWidth);c.scrollTo({left:((k+1)%n)*c.clientWidth,behavior:"smooth"})});
-  if(cqTick%2)return;var r=document.querySelector(".cqs");if(!r||r.scrollWidth<=r.clientWidth+4||r.matches(":hover"))return;
-  var w=r.firstElementChild?r.firstElementChild.offsetWidth+10:140,fin=r.scrollLeft+r.clientWidth>=r.scrollWidth-4;r.scrollTo({left:fin?0:r.scrollLeft+w,behavior:"smooth"})},2500);
+/* Fila de cuadra en movimiento constante y despacio; se detiene mientras la tocan */
+var cqHold=0;
+document.addEventListener("pointerdown",function(e){if(e.target.closest&&e.target.closest(".cqs"))cqHold=Date.now()+1e9},true);
+["pointerup","pointercancel"].forEach(function(n){document.addEventListener(n,function(){if(cqHold>Date.now())cqHold=Date.now()+2500},true)});
+document.addEventListener("wheel",function(e){if(e.target.closest&&e.target.closest(".cqs"))cqHold=Date.now()+2500},{passive:true,capture:true});
+var cqX=0;
+(function mover(){var r=document.querySelector(".cqs");
+  if(r){if(!r.dataset.dup&&r.scrollWidth>r.clientWidth+4){r.dataset.dup=1;Array.prototype.slice.call(r.children).forEach(function(c){var k=c.cloneNode(true);k.setAttribute("aria-hidden","true");r.appendChild(k)});r.scrollLeft=cqX%(r.scrollWidth/2)}
+    if(r.dataset.dup){var half=r.scrollWidth/2;
+      if(!document.hidden&&Date.now()>cqHold){cqX=(cqX+0.45)%half;r.scrollLeft=cqX}
+      else{if(r.scrollLeft>=half)r.scrollLeft-=half;cqX=r.scrollLeft}}}
+  requestAnimationFrame(mover)})();
+setInterval(function(){if(document.hidden)return;document.querySelectorAll(".cart.mini").forEach(function(c){var n=c.children.length;if(n<2)return;var k=Math.round(c.scrollLeft/c.clientWidth);c.scrollTo({left:((k+1)%n)*c.clientWidth,behavior:"smooth"})})},3000);
 window.addEventListener("online",function(){S.offline=false;render()});
 window.addEventListener("offline",function(){S.offline=true;render()});
 /* Botón "atrás" del celular (y del navegador): vuelve a la pantalla anterior en vez de cerrar la app */
