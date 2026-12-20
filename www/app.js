@@ -63,8 +63,8 @@ function vLog(pid){
   if(!S.me||S.me.role!=="supremo")return "";
   var l=S.logs&&S.logs[pid];
   return '<div class="card" style="gap:8px"><span class="lbl">Historial · solo Soporte</span>'+
-   (l===undefined?'<span class="tsub">Cargando…</span>':l==="error"?'<span class="tsub">No se pudo cargar. Revise que las reglas nuevas estén publicadas en Firebase.</span>':
-    l.length?l.map(function(x){return '<div style="display:flex;flex-direction:column;gap:2px;padding:8px 0;border-top:1px solid var(--line)"><span style="font-weight:600;font-size:14px">'+esc(x.detalle)+'</span><span class="tsub">Por <b style="color:var(--fg)">'+esc(x.nombre||"—")+'</b> ('+esc(x.usuario||"—")+') · '+(x.cuando?fmtTime(x.cuando):"ahora")+'</span></div>'}).join(""):'<span class="tsub">Sin movimientos registrados todavía.</span>')+'</div>'}
+   (l===undefined?'<span class="tsub">Cargando…</span>':l==="error"?'<span class="tsub">No se pudo cargar.</span>':
+    l.length?l.map(function(x){return '<div style="display:flex;flex-direction:column;gap:2px;padding:8px 0;border-top:1px solid var(--line)"><span style="font-weight:600;font-size:14px">'+esc(x.detalle)+'</span><span class="tsub">Por <b style="color:var(--fg)">'+esc(x.nombre||"—")+'</b> ('+esc(x.usuario||"—")+') · '+(x.cuando?fmtTime(x.cuando):"ahora")+'</span></div>'}).join(""):'<span class="tsub">Sin movimientos.</span>')+'</div>'}
 function isSop(){return !!(S.me&&S.me.role==="supremo")}
 function quickVetos(p){var nv=p.vetos.map(function(x){return Object.assign({},x)}),lv=nv[nv.length-1];lv.hasta=TODAY<lv.desde?lv.desde:TODAY;lv.limpio=true;return nv}
 function quickLog(){return whoLog("rapido","Desvetado total por Soporte (sin fecha a la vista)")}
@@ -172,7 +172,7 @@ function vList(){
   var selOn=isSop()&&S.selMode&&S.tab==="vetados";
   h+='<div class="tabs" role="group" aria-label="Estado">'+["vetados","desvetados","todos"].map(function(t){return '<button class="tab" data-tab="'+t+'" aria-pressed="'+(S.tab===t)+'">'+t[0].toUpperCase()+t.slice(1)+'</button>'}).join("")+'</div>';
   var word=S.tab==="todos"?(ps.length===1?"persona":"personas"):(ps.length===1?S.tab.slice(0,-1):S.tab);
-  if(isSop()&&S.tab==="vetados"&&S.ready&&ps.length)h+=selOn?'<div class="sweep on"><span class="swi">'+IC.check+'</span><span class="swt"><b>Seleccionar para desvetar</b><span>Toque las caras. Quedan desvetadas en todos los locales.</span></span><button class="swx" data-selmode="0" aria-label="Cancelar selección">'+IC.close+'</button></div>':'<button class="selpill" data-selmode="1">'+IC.check+'Seleccionar</button>';
+  if(isSop()&&S.tab==="vetados"&&S.ready&&ps.length)h+=selOn?'<div class="sweep on"><span class="swi">'+IC.check+'</span><span class="swt"><b>Seleccionar para desvetar</b></span><button class="swx" data-selmode="0" aria-label="Cancelar selección">'+IC.close+'</button></div>':'<button class="selpill" data-selmode="1">'+IC.check+'Seleccionar</button>';
   h+='<div class="count">'+ps.length+' '+word+(S.loc!=="todos"?' en <b>'+esc(LOCALES.filter(function(o){return o.k===S.loc})[0].full)+'</b>':'')+(S.tab==="vetados"&&soon&&!q?'<br><span style="color:var(--greentext);font-weight:600">'+soon+(soon===1?" se desveta":" se desvetan")+' en los próximos 7 días</span>':'')+'</div><div class="grid">';
   if(!S.ready)h+='<div class="empty"><div class="spin" style="margin:0 auto 10px"></div>Cargando…</div>';else if(!ps.length)h+='<div class="empty">'+(q?"Nadie con ese nombre en esta lista."+(S.tab!=="todos"?' <br><button class="tab" data-tab="todos" style="margin-top:10px">Buscar en Todos</button>':''):"No hay personas en esta lista.")+'</div>';
   var lastMonth="";
@@ -326,7 +326,7 @@ function vFiltros(){var l=S.filtros;
      c.map(function(x){var sh=S.showKey&&S.showKey[x.uid];return '<div class="fcard"><div class="hrow" style="cursor:default;border:0;padding:0;background:none">'+polo(x,"md")+'<span class="info"><span style="font-size:15px;font-weight:700">'+esc(x.name)+(x.off?' <span class="tag r">Apagada</span>':'')+'</span><span class="why">Usuario: <b style="color:var(--fg)">'+esc(x.user)+'</b></span><span class="why">Clave: <b style="color:var(--fg)">'+(x.clave?(sh?esc(x.clave):"••••••"):"No guardada")+'</b></span>'+estadoFiltro(x)+'</span>'+'<span class="fbt">'+(x.clave?'<button class="iconbtn" data-showkey="'+x.uid+'" aria-label="'+(sh?"Ocultar":"Ver")+' clave" style="background:var(--chip);color:var(--fg)">'+IC.eye+'</button>':'')+'</span></div>'+
        '<div class="facts"><button class="btn nkey'+(S.confKey===x.uid?' warn':'')+'" data-newkey="'+x.uid+'">'+IC.refresh+(S.confKey===x.uid?'Confirmar':'Clave')+'</button>'+
        (x.off?'<button class="btn nkey on" data-fon="'+x.uid+'">'+IC.check+'Prender</button>':'<button class="btn nkey'+(S.confOff===x.uid?' warn':'')+'" data-foff="'+x.uid+'">'+IC.lock+(S.confOff===x.uid?'Confirmar':'Apagar')+'</button>')+'</div>'+
-       (S.newKey&&S.newKey.uid===x.uid?'<div class="card ok" style="gap:4px"><span class="tsub" style="color:inherit">Clave nueva de '+esc(x.user)+'</span><span class="big">'+esc(S.newKey.pass)+'</span><span class="tsub" style="color:inherit">La sesión que estaba abierta se cerró. Entréguele esta clave solo a quien sigue en el filtro.</span></div>':'')+'</div>'}).join("")});
+       (S.newKey&&S.newKey.uid===x.uid?'<div class="card ok" style="gap:4px"><span class="tsub" style="color:inherit">Clave nueva de '+esc(x.user)+'</span><span class="big">'+esc(S.newKey.pass)+'</span></div>':'')+'</div>'}).join("")});
   return h+(l.length?'':'<div class="empty">No hay cuentas de filtro.</div>')+'</div>'}
 function vUser(){return header("Cambiar usuario","list","Cancelar")+'<form class="body" id="userf" novalidate>'+
   '<span class="tsub">Usuario actual: <b style="color:var(--fg)">'+esc(S.me.user)+'</b>. Con el nuevo usuario entra con la misma contraseña.</span>'+
@@ -336,8 +336,8 @@ function cuadraDe(pid){return (S.cuadra||[]).filter(function(x){return x.pid===p
 function franjaCuadra(){var by={};(S.cuadra||[]).forEach(function(x){if(!find(x.pid))return;(by[x.pid]=by[x.pid]||[]).push(x)});
   var l=Object.keys(by).map(function(k){var r=by[k].sort(function(a,b){return b.cuando-a.cuando});return {p:find(k),r:r}}).sort(function(a,b){return b.r[0].cuando-a.r[0].cuando});if(!l.length)return "";
   return '<div class="cq"><div class="cqh"><span class="cqd"></span><b>Están en cuadra</b><span class="cqn">'+l.length+'</span></div><div class="cqs">'+l.map(function(o){var p=o.p,x=o.r[0];
-    var fotos=o.r.filter(function(y){return y.foto}).map(function(y){return y.foto}).concat(p.photos.length?p.photos:p.thumb?[p.thumb]:[]);
-    return '<div class="cqc"><div class="cqi">'+(fotos.length?'<div class="cart mini">'+fotos.map(function(f){return '<button class="cqsl" data-open="'+p.id+'" style="background-image:url('+f+')" aria-label="Abrir ficha"></button>'}).join("")+'</div>'+(fotos.length>1?'<span class="cqcnt">'+fotos.length+'</span>':''):'<button class="cqsl" data-open="'+p.id+'" style="background:'+p.color+'"></button>')+'</div>'+
+    var fotos=o.r.filter(function(y){return y.foto}).map(function(y){return y.foto}).concat(p.photos[0]||p.thumb?[p.photos[0]||p.thumb]:[]);
+    return '<div class="cqc"><div class="cqi">'+(fotos.length?'<div class="cart mini">'+fotos.map(function(f){return '<button class="cqsl" data-open="'+p.id+'" style="background-image:url('+f+')" aria-label="Abrir ficha"></button>'}).join("")+'</div>'+'':'<button class="cqsl" data-open="'+p.id+'" style="background:'+p.color+'"></button>')+'</div>'+
      '<button class="cqt" data-open="'+p.id+'">'+(named(p)?'<b>'+esc(p.name)+'</b>':'')+'<span>'+horaDe(x.cuando)+(x.nota?' · '+esc(x.nota):'')+'</span></button></div>'}).join("")+'</div></div>'}
 function cuadraCard(p){var l=cuadraDe(p.id),me=S.me||{};
   if(!l.length)return '<button class="btn cqbtn" data-cq="'+p.id+'">'+IC.pin+'Está en cuadra</button>';
@@ -379,7 +379,7 @@ function photoBox(list,delAttr,inputId,note,mv){
      return '<div class="pcell'+(first?' main':'')+'"><span class="pimg" style="background-image:url('+o.src+')"></span>'+(first?'<span class="mainb">Principal</span>':'')+
      (o.del?'<button type="button" class="pdel" '+delAttr+'="'+o.k+'" aria-label="Quitar foto">'+IC.close+'</button>':'')+
      (mv&&o.del&&list.length>1?'<span class="pmv">'+(!first?'<button type="button" data-phmove="'+mv+':'+o.k+':main" aria-label="Poner de principal">'+IC.star+'</button><button type="button" data-phmove="'+mv+':'+o.k+':-1" aria-label="Mover a la izquierda">'+IC.prev+'</button>':'')+(k<list.length-1?'<button type="button" data-phmove="'+mv+':'+o.k+':1" aria-label="Mover a la derecha">'+IC.next+'</button>':'')+'</span>':'')+'</div>'}).join("")+
-   '<label for="'+inputId+'" class="padd">'+IC.cam+'<span>Agregar</span><input id="'+inputId+'" type="file" accept="image/*" multiple hidden></label></div>'+(list.length>1&&mv?'<span class="tsub">Con la estrella pone una foto de principal; con las flechas cambia el orden.</span>':'')+'</div>'}
+   '<label for="'+inputId+'" class="padd">'+IC.cam+'<span>Agregar</span><input id="'+inputId+'" type="file" accept="image/*" multiple hidden></label></div>'+''+'</div>'}
 function lugarSel(id,val){
   var cur=LOCALES.filter(function(o){return o.t===val})[0];
   var shown=val?(cur?lgo(cur.k,cur.t):'<span class="lgo" style="background:#2F5682">•</span>')+'<span>'+esc(val)+'</span>':'<span class="ph">Escoger el lugar</span>';
@@ -460,10 +460,10 @@ function vAccForm(){
   var h=header(A.orig?"Editar cuenta":"Crear cuenta","accounts","Cancelar")+'<form class="body" id="aform" novalidate>'+
    '<div class="accprev">'+polo(A,"xl")+'<div><b>'+(esc(A.name)||"Nombre")+'</b><span>'+esc(cargoTxt(A)||"Cargo y lugar")+'</span></div></div>'+
    '<label class="field" for="aname">Nombre<input id="aname" type="text" placeholder="Ej. Juan Pérez" value="'+esc(A.name)+'"></label>'+
-   '<div class="field"><span>Cargo <span class="opt">· Jefe y Soporte pueden todo, Coordinador registra y desveta, Filtro solo consulta</span></span><div class="chips">'+CARGOS.map(function(c){return '<button type="button" class="chipb" data-acargo="'+c.t+'" aria-pressed="'+(cargoOf(A)===c.t)+'">'+c.t+'</button>'}).join("")+'</div></div>'+
+   '<div class="field"><span>Cargo</span><div class="chips">'+CARGOS.map(function(c){return '<button type="button" class="chipb" data-acargo="'+c.t+'" aria-pressed="'+(cargoOf(A)===c.t)+'">'+c.t+'</button>'}).join("")+'</div></div>'+
    '<div class="field"><span>Lugar al que pertenece</span><div class="lgrid">'+[{k:"todos",t:"Todos los locales"}].concat(LOCALES).map(function(o){return '<button type="button" class="lgb'+(o.k==="todos"?' all':'')+'" data-alugar="'+o.k+'" aria-pressed="'+(A.lugar===o.k)+'">'+lgo(o.k,o.t)+'<span>'+esc(o.t)+'</span></button>'}).join("")+'</div></div>'+
    (A.orig?'<div class="card" style="gap:6px"><span class="tsub">Usuario</span><b>'+esc(A.user)+'</b>'+(S.claves&&S.claves[A.orig]&&!(S.newPass&&S.newPass.user===A.user)?'<span class="tsub" style="margin-top:6px">Clave</span><b style="font-size:20px;letter-spacing:.1em">'+esc(S.claves[A.orig])+'</b>':'')+
-     (S.newPass&&S.newPass.user===A.user?'<div style="background:var(--greensoft);color:var(--greentext);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;font-weight:600">Clave nueva — entréguesela a la persona</span><span style="font-family:var(--display);font-size:32px;font-weight:800;letter-spacing:.12em">'+esc(S.newPass.pass)+'</span><span style="font-size:12px">Las sesiones abiertas con la clave anterior se cerraron.</span></div>':'')+
+     (S.newPass&&S.newPass.user===A.user?'<div style="background:var(--greensoft);color:var(--greentext);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;font-weight:600">Clave nueva — entréguesela a la persona</span><span style="font-family:var(--display);font-size:32px;font-weight:800;letter-spacing:.12em">'+esc(S.newPass.pass)+'</span></div>':'')+
      (own?'':
       '<button type="button" class="btn" data-resetpass="1" style="height:46px;font-size:14px;background:'+(S.confirmReset?'var(--navy)':'var(--chip)')+';color:'+(S.confirmReset?'#fff':'var(--fg)')+'">'+(S.confirmReset?'Toque otra vez: se cierran sus sesiones':'Generar clave nueva (6 números)')+'</button>')+'</div>':
    '<label class="field" for="auser">Usuario<input id="auser" type="text" autocapitalize="none" spellcheck="false" placeholder="Ej. solar" value="'+esc(A.user)+'"></label>'+
@@ -686,7 +686,7 @@ document.addEventListener("submit",function(e){
   if(e.target.id==="pwdf"){var o=document.getElementById("pold").value,n1=document.getElementById("pnew").value,n2=document.getElementById("pnew2").value;
     if(n1.length<6){S.err="La nueva contraseña debe tener al menos 6 caracteres.";render();return}
     if(n1!==n2){S.err="Las dos contraseñas nuevas no coinciden.";render();return}
-    save("Cambiando contraseña…",Backend.changePassword(o,n1),function(){go("list");notify("Contraseña cambiada. Se cerró la sesión en sus otros dispositivos.")});return}
+    save("Cambiando contraseña…",Backend.changePassword(o,n1),function(){go("list");notify("Contraseña cambiada")});return}
   if(e.target.id==="userf"){var nu=cleanUser(document.getElementById("nuser").value);
     if(!nu){S.err="Escriba el nuevo usuario.";render();return}
     if(nu==="soporte"||nu===S.me.user){S.err="Ese usuario no se puede usar.";render();return}
@@ -781,14 +781,14 @@ function devsOf(uid){return (S.devices||[]).filter(function(d){return d.uid===ui
 function ago(ms){if(!ms)return "—";var m=Math.round((Date.now()-ms)/60000);if(m<2)return "ahora";if(m<60)return "hace "+m+" min";var h=Math.round(m/60);if(h<24)return "hace "+h+(h===1?" hora":" horas");var d=new Date(ms);return fmt(iso(d))}
 function vDevices(uid){
   if(!S.me)return "";
-  if(S.devices===null)return '<div class="card"><span class="lbl">Dispositivos con sesión iniciada</span><span class="tsub">No se pudo cargar la lista. Revise que las reglas nuevas estén publicadas en Firebase.</span></div>';
+  if(S.devices===null)return '<div class="card"><span class="lbl">Dispositivos con sesión iniciada</span><span class="tsub">No se pudo cargar la lista.</span></div>';
   var ds=devsOf(uid);
   return '<div class="card" style="gap:10px"><span class="lbl">Dispositivos con sesión iniciada ('+ds.length+')</span>'+
    (ds.length?ds.map(function(d){var mine=d.uid===S.me.uid&&d.id===Backend.deviceId();
      return '<div class="vrow" style="align-items:center"><span class="num" style="width:40px;height:40px;border-radius:12px">'+(/omputador/.test(d.tipo)?IC.pc:IC.phone)+'</span>'+
       '<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span class="t">'+esc(d.tipo)+(mine?' <span style="font-weight:500;color:var(--muted)">(este)</span>':'')+'</span>'+(d.detalle?'<span class="s">'+esc(d.detalle)+'</span>':'')+
       (d.enLinea&&Date.now()-d.ultimoUso<7*60000?'<span class="s" style="color:var(--greentext);font-weight:700">● En línea ahora</span>':'<span class="s">○ Desconectado · último uso '+ago(d.ultimoUso)+'</span>')+'<span class="s">Entró: '+(d.inicio?fmt(iso(new Date(d.inicio))):"—")+'</span></span>'+
-      '<button type="button" data-closedev="'+esc(d.id)+'" style="border:1.5px solid var(--red);background:transparent;color:var(--redtext);border-radius:12px;height:40px;padding:0 12px;font-weight:700;font-size:13px">Cerrar</button></div>'}).join(""):'<span class="tsub">Esta cuenta no tiene ninguna sesión abierta.</span>')+
+      '<button type="button" data-closedev="'+esc(d.id)+'" style="border:1.5px solid var(--red);background:transparent;color:var(--redtext);border-radius:12px;height:40px;padding:0 12px;font-weight:700;font-size:13px">Cerrar</button></div>'}).join(""):'<span class="tsub">Sin sesiones abiertas.</span>')+
    (ds.length>1?'<button type="button" class="btn" data-closealldev="1" style="height:44px;font-size:14px;background:var(--chip);color:var(--redtext)">Cerrar sesión en todos</button>':'')+
    '</div>'}
 
@@ -899,8 +899,17 @@ function diaCuadra(){return new Date(Date.now()-11*3600e3).toISOString().slice(0
 function cuadraOff(){if(stopCuadra){stopCuadra();stopCuadra=null}cuadraDia="";S.cuadra=[]}
 function cuadraOn(){var d=diaCuadra();if(stopCuadra&&d===cuadraDia)return;cuadraOff();cuadraDia=d;
   stopCuadra=Backend.watchCuadra(d,function(l){
-    cuadraFirst=false;S.cuadra=l;l.forEach(function(x){var p=find(x.pid);if(p&&!p.photos.length&&p.nFotos>1)ensurePhotos(p)});render()})}
+    S.cuadra=l;render()})}
 setInterval(function(){if(S.me&&diaCuadra()!==cuadraDia)cuadraOn()},60000);
+/* El aviso de versión nueva del APK instalado viene del cargador viejo: se deja corto y con un solo botón */
+new MutationObserver(function(){var u=document.getElementById("upd");if(!u||u.dataset.ok)return;u.dataset.ok=1;
+  var m=u.firstElementChild;if(m)m.textContent=/APK|instálela|Descárguela/.test(m.textContent)?"Hay una actualización de la app":"Hay una versión nueva";
+  u.querySelectorAll("button,a").forEach(function(b){if(/Después/.test(b.textContent))b.remove();else if(/Actualizar/.test(b.textContent))b.textContent="Actualizar"})}).observe(document.body,{childList:true});
+/* Movimiento automático: las fotos de cada uno y la fila completa, para que se note que hay más */
+var cqTick=0;setInterval(function(){if(document.hidden)return;cqTick++;
+  document.querySelectorAll(".cart.mini").forEach(function(c){var n=c.children.length;if(n<2)return;var k=Math.round(c.scrollLeft/c.clientWidth);c.scrollTo({left:((k+1)%n)*c.clientWidth,behavior:"smooth"})});
+  if(cqTick%2)return;var r=document.querySelector(".cqs");if(!r||r.scrollWidth<=r.clientWidth+4||r.matches(":hover"))return;
+  var w=r.firstElementChild?r.firstElementChild.offsetWidth+10:140,fin=r.scrollLeft+r.clientWidth>=r.scrollWidth-4;r.scrollTo({left:fin?0:r.scrollLeft+w,behavior:"smooth"})},2500);
 window.addEventListener("online",function(){S.offline=false;render()});
 window.addEventListener("offline",function(){S.offline=true;render()});
 /* Botón "atrás" del celular (y del navegador): vuelve a la pantalla anterior en vez de cerrar la app */

@@ -24,17 +24,14 @@
     var a = document.createElement(action.href ? "a" : "button"); a.textContent = actionLabel;
     a.style.cssText = "flex:2;height:44px;border:0;border-radius:12px;background:#25D366;color:#063A1C;font:700 15px Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;text-decoration:none";
     if (action.href) { a.href = action.href; a.target = "_blank"; a.rel = "noopener"; } else a.onclick = action.run;
-    var later = document.createElement("button"); later.textContent = "Después";
-    later.style.cssText = "flex:1;height:44px;border:0;border-radius:12px;background:#2C3D57;color:#fff;font:600 15px Inter,system-ui,sans-serif";
-    later.onclick = function(){ b.remove(); };
-    row.appendChild(a); row.appendChild(later); b.appendChild(p); b.appendChild(row); document.body.appendChild(b);
+    row.appendChild(a); b.appendChild(p); b.appendChild(row); document.body.appendChild(b);
   }
 
   function check(local){
     text(REMOTE + "version.json?t=" + Date.now()).then(function(t){
       var remote = JSON.parse(t);
       if ((remote.native || 0) > (local.native || 0)) {
-        banner("Hay una actualización de la app. Descárguela e instálela encima: no se pierde nada.", "Descargar", { href: REMOTE + "SquadraVetados.apk?v=" + remote.v });
+        banner("Hay una actualización de la app", "Descargar", { href: REMOTE + "SquadraVetados.apk?v=" + remote.v });
         return;
       }
       if ((remote.v || 0) <= window.SQUADRA.v) return;
@@ -43,7 +40,7 @@
       return Promise.all([text(REMOTE + "styles.css" + q), text(REMOTE + "backend.js" + q), text(REMOTE + "app.js" + q)]).then(function(f){
         if (f[2].indexOf("function render(") < 0 || f[1].indexOf("window.Backend") < 0) return;
         if (put({ v: remote.v, minNative: remote.minNative || 0, css: f[0], backend: f[1], app: f[2] }))
-          banner("Hay una versión nueva de la app lista. Se usa la próxima vez que la abra.", "Actualizar ahora", { run: function(){ location.reload(); } });
+          banner("Hay una versión nueva", "Actualizar", { run: function(){ location.reload(); } });
       });
     }).catch(function(){ /* sin internet: se intenta la próxima vez */ });
   }
