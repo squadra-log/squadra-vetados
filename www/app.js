@@ -319,6 +319,14 @@ function vHelp(){var r=S.me?(S.me.role==="supremo"?"s":S.me.role==="admin"?"a":"
   var it=A[1].filter(function(x){return (!x[2]||x[2].indexOf(r)>=0||(r==="s"&&x[2].indexOf("a")>=0)||(r==="a"&&x[2].indexOf("o")>=0))&&(!x[3]||x[3]===pl)});
   return '<div class="overlay"><div class="sheet helps" role="dialog" aria-label="Ayuda"><div class="row between"><b style="font-size:18px">'+esc(A[0])+'</b><button class="iconbtn" data-help="0" aria-label="Cerrar" style="background:var(--chip);color:var(--fg)">'+IC.close+'</button></div>'+
    it.map(function(x){return '<div class="hitem"><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>'}).join("")+'</div></div>'}
+/* APK con la firma vieja: guía para pasarse a la nueva */
+var APK="https://squadra-log.github.io/squadra-vetados/SquadraVetados.apk";
+function apkVieja(){return Backend.isNative()&&window.SQUADRA&&(window.SQUADRA.native||0)<4}
+function vMudar(){var p=S.mudar;return '<div class="overlay"><div class="sheet mud" role="dialog" aria-label="App nueva"><img alt="" src="'+ICON+'" class="mudi"><b class="mudt">App nueva</b>'+
+  '<a class="mstep'+(p>1?' ok':'')+'" href="'+APK+'" data-mud="2"><span class="mn">'+(p>1?IC.check:'1')+'</span><span>Descargar</span>'+IC.download+'</a>'+
+  '<div class="mstep'+(p>2?' ok':'')+'" data-mud="3" role="button"><span class="mn">'+(p>2?IC.check:'2')+'</span><span>Borrar esta app</span><span class="mhint">Mantener oprimido el ícono</span></div>'+
+  '<div class="mstep"><span class="mn">3</span><span>Abrir la descarga e instalar</span></div>'+
+  '<button class="mlater" data-mudclose="1">Ahora no</button></div></div>'}
 function vFiltros(){var l=S.filtros;
   var h=header("Cuentas de filtro","list")+'<div class="body" style="gap:14px">';
   if(l===null)return h+'<div class="empty"><div class="spin" style="margin:0 auto 10px"></div>Cargando…</div></div>';
@@ -494,7 +502,7 @@ function render(){
   var zp=V==="detail"&&S.zoom?find(S.id):null;
   if(V==="detail"&&!find(S.id)){S.view="list";return render()}
   var lsel=document.querySelector('.vloc[aria-pressed="true"]');if(lsel){var lc=lsel.parentNode;lc.scrollLeft=lsel.offsetLeft-lc.offsetLeft-lc.clientWidth/2+lsel.offsetWidth/2}
-  document.getElementById("sheet").innerHTML = (S.busy&&S.view!=="start"?'<div class="busy" role="status"><div><span class="spin"></span>'+esc(S.busy)+'</div></div>':"")+(S.menu?vMenu():"")+(S.help?vHelp():"")+(S.cq?vCq():"")+(S.cqz?'<div class="overlay zoomv" data-cqzclose="1"><img alt="" src="'+S.cqz+'" style="max-width:100%;max-height:90%;object-fit:contain"></div>':"")+(S.crop&&S.crop.img?vCrop():(S.share&&V==="detail")?vShare():zp&&zp.photos.length?'<div class="overlay zoomv"><div class="cart">'+zp.photos.map(function(src,k){return '<div class="zs"><img alt="Foto '+(k+1)+' de '+esc(nm(zp))+'" src="'+src+'"></div>'}).join("")+'</div>'+(zp.photos.length>1?'<span class="ctr zc">'+(Math.min(S.photo,zp.photos.length-1)+1)+'/'+zp.photos.length+'</span>':'')+'<button class="iconbtn" data-closeshare="1" aria-label="Cerrar foto" style="position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));background:rgba(255,255,255,.18)">'+IC.close+'</button></div>':"");
+  document.getElementById("sheet").innerHTML = (S.busy&&S.view!=="start"?'<div class="busy" role="status"><div><span class="spin"></span>'+esc(S.busy)+'</div></div>':"")+(S.mudar?vMudar():"")+(S.menu?vMenu():"")+(S.help?vHelp():"")+(S.cq?vCq():"")+(S.cqz?'<div class="overlay zoomv" data-cqzclose="1"><img alt="" src="'+S.cqz+'" style="max-width:100%;max-height:90%;object-fit:contain"></div>':"")+(S.crop&&S.crop.img?vCrop():(S.share&&V==="detail")?vShare():zp&&zp.photos.length?'<div class="overlay zoomv"><div class="cart">'+zp.photos.map(function(src,k){return '<div class="zs"><img alt="Foto '+(k+1)+' de '+esc(nm(zp))+'" src="'+src+'"></div>'}).join("")+'</div>'+(zp.photos.length>1?'<span class="ctr zc">'+(Math.min(S.photo,zp.photos.length-1)+1)+'/'+zp.photos.length+'</span>':'')+'<button class="iconbtn" data-closeshare="1" aria-label="Cerrar foto" style="position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));background:rgba(255,255,255,.18)">'+IC.close+'</button></div>':"");
   if(S.crop&&S.crop.img)wireCrop();
   placeCar();
   syncGuard();
@@ -551,6 +559,7 @@ function finishCrop(use){var C=S.crop;if(use){var cv=document.getElementById("cc
   C.queue.shift();nextCrop()}
 
 document.addEventListener("click",function(e){
+  var m=e.target.closest&&e.target.closest("[data-mud]");if(m&&S.mudar){S.mudar=Math.max(S.mudar,+m.dataset.mud);setTimeout(render,300)}
   var t=e.target.closest("button,[data-go]");if(!t)return;
   var d=t.dataset;
   if(d.cropok){finishCrop(true);return}
@@ -575,6 +584,7 @@ document.addEventListener("click",function(e){
   if(d.cqzclose){S.cqz=null;render();return}
   if(d.notif){S.menu=false;Backend.askWebNotif().then(function(r){notify(r==="granted"?"Notificaciones activadas":"El navegador no dejó activar las notificaciones");render()});return}
   if(d.backup){S.menu=false;save("Haciendo la copia…",Backend.backup(),function(){notify("Copia lista")});return}
+  if(d.mudclose){S.mudar=0;try{sessionStorage.setItem("squadra.mud","1")}catch(_){}render();return}
   if(d.help){S.help=d.help==="1";render();return}
   if(d.closemenu){S.menu=false;render();return}
   if(d.logout){S.menu=false;Backend.logout();return}
@@ -895,6 +905,7 @@ Backend.onSession(function(me,reason){
   }
   var first=!S.me;S.me=me;S.role=me.role==="consulta"?"consulta":"admin";
   Backend.protectScreen(false);
+  if(first&&apkVieja()){var sm=null;try{sm=sessionStorage.getItem("squadra.mud")}catch(_){}if(!sm)S.mudar=1}
   if(first){S.tab="vetados";S.q="";firstSnap=true;S.openedAt=Date.now();S.ready=false;go("list");Backend.askNotifications()}else render();
   stopPeople=Backend.watchPeople(onPeople,function(err){S.err=Backend.message(err);render()});
   if(!stopLocales)stopLocales=Backend.watchLocales(function(list){setLocales(list);render()});
@@ -909,7 +920,7 @@ function cuadraOn(){var d=diaCuadra();if(stopCuadra&&d===cuadraDia)return;cuadra
     S.cuadra=l;render()})}
 setInterval(function(){if(S.me&&diaCuadra()!==cuadraDia)cuadraOn()},60000);
 /* El aviso de versión nueva del APK instalado viene del cargador viejo: se deja corto y con un solo botón */
-new MutationObserver(function(){var u=document.getElementById("upd");if(!u||u.dataset.ok)return;u.dataset.ok=1;
+new MutationObserver(function(){var u=document.getElementById("upd");if(!u||u.dataset.ok)return;u.dataset.ok=1;if(apkVieja()){u.remove();return}
   var m=u.firstElementChild;if(m)m.textContent=/APK|instálela|Descárguela/.test(m.textContent)?"Hay una actualización de la app":"Hay una versión nueva";
   u.querySelectorAll("button,a").forEach(function(b){if(/Después/.test(b.textContent))b.remove();else if(/Actualizar/.test(b.textContent))b.textContent="Actualizar"})}).observe(document.body,{childList:true});
 /* Fila de cuadra en movimiento constante y despacio; se detiene mientras la tocan */

@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       FIREBASE_VERSION: 10.14.1
-      KS_PASS: SquadraVetados2026
+      KS_PASS: ${{ secrets.KS_PASS }}
       FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
     steps:
       - uses: actions/checkout@v4
@@ -63,7 +63,8 @@ jobs:
         run: |
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
           $BT/zipalign -f -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk alineado.apk
-          $BT/apksigner sign --ks keystore/squadra.jks --ks-key-alias squadra --ks-pass env:KS_PASS --key-pass env:KS_PASS --out SquadraVetados.apk alineado.apk
+          echo "${{ secrets.KS_B64 }}" | base64 -d > $RUNNER_TEMP/firma.jks
+          $BT/apksigner sign --ks $RUNNER_TEMP/firma.jks --ks-key-alias squadra --ks-pass env:KS_PASS --key-pass env:KS_PASS --out SquadraVetados.apk alineado.apk
           $BT/apksigner verify SquadraVetados.apk
           cp SquadraVetados.apk www/SquadraVetados.apk
 
