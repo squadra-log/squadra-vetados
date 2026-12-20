@@ -109,6 +109,7 @@ var IC={
  flip:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M9 7 4 17h5z"/><path d="m15 7 5 10h-5z"/></svg>',
  bell:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>',
  download:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>',
+ android:'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.48l1.84-3.18a.37.37 0 0 0-.64-.37l-1.86 3.22a11.4 11.4 0 0 0-9.88 0L5.2 5.93a.37.37 0 1 0-.64.37L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>',
  store:'<svg aria-hidden="true" width="55%" height="55%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 4.5 4h15L21 9.5"/><path d="M3 9.5a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/><path d="M10 20v-5h4v5"/></svg>',
  prev:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
  next:'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
@@ -129,7 +130,7 @@ function vStart(){
    (setup?'<label class="field" for="pw2">Repita la contraseña<input id="pw2" type="password" autocomplete="new-password"></label>':'')+
    (S.err?'<span class="err" style="color:#FFB4A9">'+S.err+'</span>':'')+
    '<button class="btn red" type="submit" style="margin-top:4px">'+(setup?"Crear cuenta de Soporte":"Entrar")+'</button>'+
-   (Backend.isNative()||setup?'':'<a href="SquadraVetados.apk" style="color:#8FA0B8;font-size:13px;text-align:center">Descargar la app para Android</a>')+'</form>'}
+   (Backend.isNative()||setup?'':'<a class="apkbtn" href="https://squadra-log.github.io/squadra-vetados/SquadraVetados.apk"><span class="apki">'+IC.android+'</span><span class="apkt"><b>Descargar la app</b><span>Android</span></span>'+IC.download+'</a>')+'</form>'}
 function vLogin(){return vStart()}
 function pin6(){var r=new Uint32Array(1);try{crypto.getRandomValues(r)}catch(_){r[0]=Math.floor(Math.random()*1e9)}return String(100000+r[0]%900000)}
 function slug(t){return norm(t).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"local"}
