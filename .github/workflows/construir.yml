@@ -80,6 +80,11 @@ jobs:
           publish_dir: ./www
           force_orphan: true
 
+      - uses: actions/setup-node@v4
+        if: env.FIREBASE_SA != ''
+        with:
+          node-version: 22
+
       - name: Publicar en Firebase Hosting
         if: env.FIREBASE_SA != ''
         uses: FirebaseExtended/action-hosting-deploy@v0
